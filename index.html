@@ -110,6 +110,7 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .cluster.other{border-left-color:var(--hivis);margin-top:10px}
 .cluster .ct{font-size:14px;font-weight:600;margin-bottom:4px}
 .cluster.other .ct{color:var(--ink)}
+mark.hit{background:var(--hivis);color:#fff;border-radius:4px;padding:1px 5px}
 .mates{margin:0;padding:0;list-style:none}
 .mates li{padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;font-size:15px}
 .mates li:last-child{border-bottom:0}
@@ -128,10 +129,8 @@ summary{cursor:pointer;font-weight:600}
 .grp{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:8px;font-size:13px;line-height:1.3;border-radius:0}
 .grp:hover{background:var(--tint)}
 .grp .gt{display:block;font:600 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
-.grp .gn{display:block;color:var(--muted)}
 .grp.mine{box-shadow:inset 4px 0 0 var(--board)}
 .grp.on{background:var(--soft);color:var(--soft-ink);border-radius:6px;box-shadow:inset 0 0 0 1px var(--soft-line)}
-.grp.on .gn{color:inherit}
 .hours{margin:2px 0 0;color:var(--muted);font-size:15px;font-weight:500}
 .shift .dur{display:block;font:500 15px/1.4 Barlow,"Segoe UI",sans-serif;opacity:.85;margin-top:4px}
 .viewing{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-weight:600;color:var(--muted)}
@@ -196,7 +195,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 14:20</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 14:25</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -596,8 +595,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     $("allShifts").innerHTML = all.map(g => {
       const k = shiftKey(g.times);
       const cls = ["grp", person && g.names.includes(person) ? "mine" : "", k === shiftSel ? "on" : ""].join(" ");
-      return `<button type="button" class="${cls}" data-key="${esc(k)}"><span class="gt">${esc(shiftLabel(g.times))} <small>(${g.names.length})</small></span>` +
-        `<span class="gn">${g.names.map(esc).join(" · ")}</span></button>`;
+      return `<button type="button" class="${cls}" data-key="${esc(k)}"><span class="gt">${esc(shiftLabel(g.times))} <small>(${g.names.length})</small></span></button>`;
     }).join("");
     $("allCount").textContent = `${all.reduce((s, g) => s + g.names.length, 0)} personas · ${all.length} turnos distintos`;
     // La lista baja sola hasta el turno elegido o el de la persona.
@@ -612,14 +610,23 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const groups = slotGroups(data, rep, dayKey);
     const split = groups.length > 1;
     const li = n => `<li class="pick" data-name="${esc(n)}">${esc(n)}</li>`;
-    const segments = (list, cls) => {
+    // Título de un horario; si se pasa «slot», la franja que coincide va resaltada.
+    const label = (times, slot) => {
+      const hit = slot ? slot.join(" ") : null, parts = [];
+      for (let i = 0; i < times.length; i += 2) {
+        const p = esc(shiftLabel(times.slice(i, i + 2)));
+        parts.push(hit && times.slice(i, i + 2).join(" ") === hit ? `<mark class="hit">${p}</mark>` : p);
+      }
+      return parts.join("  ·  ");
+    };
+    const segments = (list, cls, slot) => {
       const byShift = [];
       for (const m of list) {
         const last = byShift[byShift.length - 1];
         if (last && shiftKey(last.times) === shiftKey(m.times)) last.names.push(m.name);
         else byShift.push({ times: m.times, names: [m.name] });
       }
-      return byShift.map(b => `<div class="cluster ${cls}"><div class="ct">${esc(shiftLabel(b.times))}</div><ul class="mates">` +
+      return byShift.map(b => `<div class="cluster ${cls}"><div class="ct">${label(b.times, slot)}</div><ul class="mates">` +
         b.names.map(li).join("") + `</ul></div>`).join("");
     };
     let html = `<div class="shift">${esc(shiftLabel(t))}<span class="dur">${hm(minutesOf(t))}</span></div>`;
@@ -633,15 +640,16 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
         ` <small class="muted">· ${count}</small></div>` +
         `<div class="cluster own"><ul class="mates">${highlight ? `<li class="me">${esc(rep)}</li>` : ""}` +
         crew.map(li).join("") + `</ul></div>`;
-      if (g.other.length) html += `<div class="othertitle">Comparten esta parte, con otro horario</div>` + segments(g.other, "other");
+      if (g.other.length) html += `<div class="othertitle">Comparten esta parte, con otro horario</div>` + segments(g.other, "other", g.slot);
       html += `</div>`;
     });
     // Desplegable (abierto): turnos que empiezan a la misma hora pero salen a otra. Un tramo por horario.
+    // Si no hay ninguno no aparece, y en los partidos solo salen las partes que tienen alguno.
     const starts = sameStart(data, rep, dayKey);
     const total = new Set(starts.flatMap(p => p.list.map(m => m.name))).size;
-    html += `<details class="starts" open><summary>Turnos que empiezan a la misma hora · ${total === 0 ? "nadie" : total === 1 ? "1 persona" : total + " personas"}</summary>` +
-      starts.map((p, i) => `<div class="sstitle">${split ? `${PART[i] || i + 1 + "ª"} parte · ` : ""}entran a las ${esc(p.slot[0])}</div>` +
-        (p.list.length ? segments(p.list, "start") : `<p class="muted">Nadie más aparte de los que ya salen arriba.</p>`)).join("") + `</details>`;
+    if (total) html += `<details class="starts" open><summary>Turnos que empiezan a la misma hora · ${total === 1 ? "1 persona" : total + " personas"}</summary>` +
+      starts.map((p, i) => !p.list.length ? "" : `<div class="sstitle">${split ? `${PART[i] || i + 1 + "ª"} parte · ` : ""}entran a las ${esc(p.slot[0])}</div>` +
+        segments(p.list, "start")).join("") + `</details>`;
     return html;
   }
 
