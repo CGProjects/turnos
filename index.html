@@ -195,7 +195,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 14:25</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 15:13</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -531,7 +531,11 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       `<button type="button" class="person${n === person ? " on" : ""}" data-name="${esc(n)}">${esc(n)}</button>`).join("")
       || `<p class="muted">Nadie coincide con «${esc($("search").value)}».</p>`;
     $("personName").textContent = person || "Elige una persona";
-    if (person) { const h = monthHours(person); $("personHours").textContent = `${hm(h.m)} este mes · ${h.days} ${h.days === 1 ? "día" : "días"} de trabajo`; }
+    if (person) {
+      const h = monthHours(person);
+      $("personHours").textContent = `${hm(h.m)} este mes · ${h.days} ${h.days === 1 ? "día" : "días"} de trabajo` +
+        (h.vac ? ` + ${h.vac} de vacaciones` : "") + (h.perm ? ` + ${h.perm} de permiso` : "");
+    }
     $("personHours").hidden = !person;
   }
 
@@ -560,11 +564,18 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440 || 1440;
   const minutesOf = t => { let m = 0; for (let i = 0; i + 1 < t.length; i += 2) m += span(t[i], t[i + 1]); return m; };
   const hm = m => `${Math.floor(m / 60)} h` + (m % 60 ? ` ${String(m % 60).padStart(2, "0")} min` : "");
-  /* Horas del mes de una persona: suma de sus turnos, sin contar los días de ausencia. */
+  /* Horas del mes de una persona: suma de sus turnos. Los días en amarillo (vacaciones) y azul
+     (permiso) también cuentan, con las horas escritas en la casilla; morado y verde (baja) no. */
+  const COUNTS = ["amarillo", "azul"];
   function monthHours(name) {
-    let m = 0, days = 0;
-    for (const d of data.days) { const t = worked(data, name, d.key); if (t) { m += minutesOf(t); days++; } }
-    return { m, days };
+    let m = 0, days = 0, vac = 0, perm = 0;
+    for (const d of data.days) {
+      const away = data.absent?.[name]?.[d.key], t = data.people[name]?.[d.key];
+      if (!t || !t.length || (away && !COUNTS.includes(away))) continue;
+      m += minutesOf(t);
+      if (away === "amarillo") vac++; else if (away === "azul") perm++; else days++;
+    }
+    return { m, days, vac, perm };
   }
 
   function renderResult() {
@@ -676,7 +687,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   });
   $("calendar").addEventListener("click", e => {
     const b = e.target.closest(".day"); if (!b) return;
-    dayKey = b.dataset.day; renderCalendar(); renderResult(); showResult();
+    dayKey = b.dataset.day; shiftSel = null; // al cambiar de día se vuelve a la persona
+    renderCalendar(); renderResult(); showResult();
   });
   // Pulsar un turno de la lista del día lo muestra; pulsarlo otra vez vuelve a la persona.
   $("allShifts").addEventListener("click", e => {
