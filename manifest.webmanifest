@@ -1,0 +1,17 @@
+{
+  "name": "Â¿Con quiÃ©n trabajo?",
+  "short_name": "Turnos",
+  "description": "Lee el PDF mensual de horarios de rampa y muestra con quiÃ©n trabaja cada persona cada dÃ­a.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f2ee",
+  "theme_color": "#14315f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
