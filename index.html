@@ -175,13 +175,6 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .stile span{font-size:12.5px;font-weight:600;color:var(--muted)}
 .stile b{font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
 .stile small{font-size:12px;color:var(--muted)}
-.day .mk{margin-top:auto;display:flex;gap:2px;font-style:normal}
-.mk i,.legend i{font:700 10px/1 Barlow,"Segoe UI",sans-serif;font-style:normal;border-radius:3px;padding:2px 3px}
-.mk i.m,.legend i.m{background:var(--soft);color:var(--soft-ink);box-shadow:inset 0 0 0 1px var(--soft-line)}
-.mk i.n,.legend i.n{background:#1c2a40;color:#fff;box-shadow:inset 0 0 0 1px #3a4f72}
-.mk i.f,.legend i.f{background:var(--hivis-soft);color:var(--hivis);box-shadow:inset 0 0 0 1px var(--hivis)}
-.legend{margin:10px 0 0;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.legend i{margin-left:8px}.legend i:first-child{margin-left:0}
 .pname{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 .hours{margin:0;color:var(--muted);font-size:15px;font-weight:500}
 .shift .dur{display:block;font:500 15px/1.4 Barlow,"Segoe UI",sans-serif;opacity:.85;margin-top:4px}
@@ -253,10 +246,9 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
     </div>
     <section id="personPanel">
-      <div class="phead"><div class="pname"><h2 id="personName"></h2></div><button type="button" class="btn ghost" id="changePerson">Cambiar persona</button></div>
+      <div class="phead"><div class="pname"><h2 id="personName"></h2></div><button type="button" class="btn ghost" id="changePerson" hidden>Quitar persona</button></div>
       <div id="summary"></div>
       <div id="calendar"></div>
-      <p class="legend" id="legend" hidden><i class="f">F</i> jornada fraccionada</p>
     </section>
     <section id="resultPanel">
       <h3 id="dayTitle"></h3>
@@ -264,7 +256,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 16:35</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 18:37</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -701,7 +693,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     $("people").innerHTML = names.map(n =>
       `<button type="button" class="person${n === person ? " on" : ""}" data-name="${esc(n)}">${esc(n)}</button>`).join("")
       || `<p class="muted">Nadie coincide con «${esc($("search").value)}».</p>`;
-    $("personName").textContent = person || "Elige una persona";
+    $("personName").textContent = person || "Calendario del mes";
+    $("changePerson").hidden = !person;
     renderSummary();
   }
 
@@ -719,12 +712,9 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       const label = away[d.key] ? REASON[away[d.key]] : t
         ? slots(t).map(f => { const [a, b] = f.split("-"); return `<i class="fr"><span>${a}</span><span class="d">–</span><span>${b}</span></i>`; }).join("")
         : (person ? "libre" : "");
-      const row = person && t && !away[d.key] ? dayRow(person, d.key) : null;
-      const marks = row && row.split ? `<i class="f">F</i>` : "";
-      html += `<button type="button" class="${cls}" data-day="${d.key}"><b>${d.day}</b><span>${label}</span>${marks ? `<em class="mk">${marks}</em>` : ""}</button>`;
+      html += `<button type="button" class="${cls}" data-day="${d.key}"><b>${d.day}</b><span>${label}</span></button>`;
     }
     cal.innerHTML = html;
-    $("legend").hidden = !person;
   }
 
   const hm = m => `${Math.floor(m / 60)} h` + (m % 60 ? ` ${String(m % 60).padStart(2, "0")} min` : "");
@@ -745,7 +735,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
         ? crewHtml(g.names.slice().sort((a, b) => a.localeCompare(b, "es"))[0], false)
         : `<p class="big">Nadie tiene el turno ${esc(shiftLabel(shiftSel.split(" ")))} este día.</p>`);
     } else if (!person) {
-      box.innerHTML = `<p class="muted">Elige una persona, o un turno en «Todos los turnos de este día», para ver quién trabaja junto.</p>`;
+      box.innerHTML = `<p class="muted">Elige un turno en «Todos los turnos de este día» para ver quién lo hace, o una persona para ver con quién trabaja.</p>`;
     } else {
       const away = data.absent?.[person]?.[dayKey];
       if (away) box.innerHTML = `<p class="big">${esc(person)} no trabaja este día: <strong>${REASON[away].toLowerCase()}</strong>.</p>`;
@@ -961,8 +951,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   $("search").addEventListener("input", renderPeople);
   $("people").addEventListener("click", e => {
     const b = e.target.closest(".person"); if (!b) return;
-    choosePerson(b.dataset.name);
-    if (narrow()) $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    // Pulsar otra vez la persona elegida la quita y se vuelve al calendario sin persona.
+    const again = b.dataset.name === person;
+    choosePerson(again ? null : b.dataset.name);
+    if (!again && narrow()) $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("calendar").addEventListener("click", e => {
     const b = e.target.closest(".day"); if (!b) return;
@@ -998,7 +990,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     dayKey = b.dataset.day; shiftSel = null; renderCalendar(); renderResult(); showResult();
   });
   $("summary").addEventListener("toggle", e => { summaryOpen = e.target.open; }, true);
-  $("changePerson").addEventListener("click", () => { $("search").focus(); $("search").select(); $("pickPanel").scrollIntoView({ behavior: "smooth" }); });
+  $("changePerson").addEventListener("click", () => choosePerson(null));
   render();
 })();
 
