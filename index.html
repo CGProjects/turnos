@@ -59,17 +59,17 @@ main{max-width:1320px;margin:0 auto;padding:20px max(4vw,16px) 32px}
 .problems ul{margin:4px 0 0;padding-left:18px}
 .muted{color:var(--muted)}
 
-#workspace{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start;margin-top:4px}
+#workspace{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px;align-items:start;margin-top:4px}
 #workspace[hidden]{display:none}
 #resultPanel{grid-column:2}
-#pickPanel{grid-row:span 2;position:sticky;top:12px}
-@media(max-width:860px){#workspace{grid-template-columns:minmax(0,1fr)}#resultPanel{grid-column:auto}#pickPanel{grid-row:auto;position:static}}
+#side{grid-row:span 2;display:flex;flex-direction:column;gap:20px}
+@media(max-width:860px){#workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#resultPanel{grid-column:auto}#side{grid-row:auto}}
 section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 12px}
 
 #search{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
 #search:focus{outline:none;border-color:var(--ink)}
-#people{margin-top:8px;max-height:68vh;overflow:auto;display:flex;flex-direction:column}
+#people{margin-top:8px;max-height:38vh;overflow:auto;display:flex;flex-direction:column}
 @media(max-width:860px){#people{max-height:220px}}
 .person{text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.25}
 .person:hover{background:var(--tint)}
@@ -122,10 +122,23 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 
 details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600}
-.grp{border-top:1px solid var(--line);padding:8px 2px;font-size:14px}
-.grp .gt{font:600 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
-.grp .gn{color:var(--muted)}
-.grp.mine{background:var(--tint)}
+.sub{margin:-6px 0 8px;font-size:14px}
+#allShifts{max-height:60vh;overflow:auto;display:flex;flex-direction:column}
+@media(max-width:860px){#allShifts{max-height:320px}}
+.grp{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:8px;font-size:13px;line-height:1.3;border-radius:0}
+.grp:hover{background:var(--tint)}
+.grp .gt{display:block;font:600 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+.grp .gn{display:block;color:var(--muted)}
+.grp.mine{box-shadow:inset 4px 0 0 var(--board)}
+.grp.on{background:var(--soft);color:var(--soft-ink);border-radius:6px;box-shadow:inset 0 0 0 1px var(--soft-line)}
+.grp.on .gn{color:inherit}
+.hours{margin:2px 0 0;color:var(--muted);font-size:15px;font-weight:500}
+.shift .dur{display:block;font:500 15px/1.4 Barlow,"Segoe UI",sans-serif;opacity:.85;margin-top:4px}
+.viewing{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-weight:600;color:var(--muted)}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.mates li.pick{cursor:pointer}
+.mates li.pick:hover{text-decoration:underline}
+
 footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -161,26 +174,29 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   <div class="problems" id="problems" hidden></div>
 
   <div id="workspace" hidden>
+    <div id="side">
     <section id="pickPanel">
       <h2>Persona</h2>
       <input type="search" id="search" placeholder="Buscar nombre o apellido" autocomplete="off">
       <div id="people"></div>
     </section>
+    <section id="shiftsPanel">
+      <h2>Todos los turnos de este día</h2>
+      <p class="muted sub"><span id="allDay"></span> · <span id="allCount"></span></p>
+      <div id="allShifts"></div>
+    </section>
+    </div>
     <section id="personPanel">
-      <div class="phead"><h2 id="personName"></h2><button type="button" class="btn ghost" id="changePerson">Cambiar persona</button></div>
+      <div class="phead"><div><h2 id="personName"></h2><p id="personHours" class="hours" hidden></p></div><button type="button" class="btn ghost" id="changePerson">Cambiar persona</button></div>
       <div id="calendar"></div>
     </section>
     <section id="resultPanel">
       <h3 id="dayTitle"></h3>
       <div id="result"></div>
-      <details>
-        <summary>Todos los turnos de este día · <span id="allCount"></span></summary>
-        <div id="allShifts"></div>
-      </details>
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 14:13</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 14:20</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -466,7 +482,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  let data = null, person = null, dayKey = null;
+  let data = null, person = null, dayKey = null, shiftSel = null;
 
   /* La app no recuerda nada entre aperturas: siempre empieza en la pantalla de inicio.
      Se borra lo que guardaban las versiones anteriores. */
@@ -481,6 +497,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       const parsed = parseSchedule(await readPages(bytes));
       data = parsed;
       data.fileName = file.name;
+      shiftSel = null;
       if (!data.people[person]) person = null;
       const today = new Date();
       const tk = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -515,6 +532,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       `<button type="button" class="person${n === person ? " on" : ""}" data-name="${esc(n)}">${esc(n)}</button>`).join("")
       || `<p class="muted">Nadie coincide con «${esc($("search").value)}».</p>`;
     $("personName").textContent = person || "Elige una persona";
+    if (person) { const h = monthHours(person); $("personHours").textContent = `${hm(h.m)} este mes · ${h.days} ${h.days === 1 ? "día" : "días"} de trabajo`; }
+    $("personHours").hidden = !person;
   }
 
   function renderCalendar() {
@@ -536,67 +555,94 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     cal.innerHTML = html;
   }
 
+  /* ---------- Horas ---------- */
+  const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  /* Duración de una franja (las que pasan de medianoche, como 20:50–00:35, cuentan bien). */
+  const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440 || 1440;
+  const minutesOf = t => { let m = 0; for (let i = 0; i + 1 < t.length; i += 2) m += span(t[i], t[i + 1]); return m; };
+  const hm = m => `${Math.floor(m / 60)} h` + (m % 60 ? ` ${String(m % 60).padStart(2, "0")} min` : "");
+  /* Horas del mes de una persona: suma de sus turnos, sin contar los días de ausencia. */
+  function monthHours(name) {
+    let m = 0, days = 0;
+    for (const d of data.days) { const t = worked(data, name, d.key); if (t) { m += minutesOf(t); days++; } }
+    return { m, days };
+  }
+
   function renderResult() {
     const d = data.days.find(x => x.key === dayKey);
     const date = new Date(d.year, d.month - 1, d.day);
     const dt = date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-    $("dayTitle").textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+    const dayText = dt.charAt(0).toUpperCase() + dt.slice(1);
+    $("dayTitle").textContent = dayText;
     const box = $("result");
-    if (!person) { box.innerHTML = `<p class="muted">Elige una persona para ver con quién trabaja.</p>`; }
-    else {
-      const mine = worked(data, person, dayKey);
+    const all = shiftsOfDay(data, dayKey);
+    if (shiftSel) {
+      // Turno elegido en «Todos los turnos de este día».
+      const g = all.find(x => shiftKey(x.times) === shiftSel);
+      const back = person ? `<button type="button" class="btn ghost small" id="backPerson">Volver a ${esc(person)}</button>` : "";
+      box.innerHTML = `<div class="viewing"><span>Turno elegido</span>${back}</div>` + (g
+        ? crewHtml(g.names.slice().sort((a, b) => a.localeCompare(b, "es"))[0], false)
+        : `<p class="big">Nadie tiene el turno ${esc(shiftLabel(shiftSel.split(" ")))} este día.</p>`);
+    } else if (!person) {
+      box.innerHTML = `<p class="muted">Elige una persona, o un turno en «Todos los turnos de este día», para ver quién trabaja junto.</p>`;
+    } else {
       const away = data.absent?.[person]?.[dayKey];
       if (away) box.innerHTML = `<p class="big">${esc(person)} no trabaja este día: <strong>${REASON[away].toLowerCase()}</strong>.</p>`;
-      else if (!mine) box.innerHTML = `<p class="big">${esc(person)} no tiene turno este día.</p>`;
-      else {
-        const groups = slotGroups(data, person, dayKey);
-        const split = groups.length > 1;
-        let html = `<div class="shift">${esc(shiftLabel(mine))}</div>`;
-        groups.forEach((g, i) => {
-          const tag = split ? `${PART[i] || i + 1 + "ª"} parte` : "Turno";
-          const n = g.same.length + g.other.length;
-          html += `<div class="pgroup"><div class="phead2"><span class="tag">${tag}</span> ${esc(shiftLabel(g.slot))}` +
-            ` <small class="muted">· ${n === 0 ? "nadie más" : n === 1 ? "1 persona más" : n + " personas más"}</small></div>` +
-            `<div class="cluster own"><ul class="mates"><li class="me">${esc(person)}</li>` +
-            g.same.map(nm => `<li>${esc(nm)}</li>`).join("") + `</ul></div>`;
-          if (g.other.length) {
-            // Un tramo de línea por cada horario distinto (vienen ordenados por turno).
-            const byShift = [];
-            for (const m of g.other) {
-              const last = byShift[byShift.length - 1];
-              if (last && last.times.join(" ") === m.times.join(" ")) last.names.push(m.name);
-              else byShift.push({ times: m.times, names: [m.name] });
-            }
-            html += `<div class="othertitle">Comparten esta parte, con otro horario</div>` + byShift.map(b =>
-              `<div class="cluster other"><div class="ct">${esc(shiftLabel(b.times))}</div><ul class="mates">` +
-              b.names.map(nm => `<li>${esc(nm)}</li>`).join("") + `</ul></div>`).join("");
-          }
-          html += `</div>`;
-        });
-        // Desplegable: turnos que empiezan a la misma hora (salen a otra hora). Un tramo por horario.
-        const starts = sameStart(data, person, dayKey);
-        const total = new Set(starts.flatMap(p => p.list.map(m => m.name))).size;
-        html += `<details class="starts"><summary>Turnos que empiezan a la misma hora · ${total === 0 ? "nadie" : total === 1 ? "1 persona" : total + " personas"}</summary>` +
-          starts.map((p, i) => {
-            const byShift = [];
-            for (const m of p.list) {
-              const last = byShift[byShift.length - 1];
-              if (last && shiftKey(last.times) === shiftKey(m.times)) last.names.push(m.name);
-              else byShift.push({ times: m.times, names: [m.name] });
-            }
-            const head = (split ? `${PART[i] || i + 1 + "ª"} parte · ` : "") + `entran a las ${esc(p.slot[0])}`;
-            return `<div class="sstitle">${head}</div>` + (byShift.length ? byShift.map(b =>
-              `<div class="cluster start"><div class="ct">${esc(shiftLabel(b.times))}</div><ul class="mates">` +
-              b.names.map(nm => `<li>${esc(nm)}</li>`).join("") + `</ul></div>`).join("")
-              : `<p class="muted">Nadie más aparte de los que ya salen arriba.</p>`);
-          }).join("") + `</details>`;
-        box.innerHTML = html;
-      }
+      else if (!worked(data, person, dayKey)) box.innerHTML = `<p class="big">${esc(person)} no tiene turno este día.</p>`;
+      else box.innerHTML = crewHtml(person, true);
     }
-    const groups = shiftsOfDay(data, dayKey);
-    $("allShifts").innerHTML = groups.map(g =>
-      `<div class="grp${person && g.names.includes(person) ? " mine" : ""}"><div class="gt">${esc(shiftLabel(g.times))} <small>(${g.names.length})</small></div><div class="gn">${g.names.map(esc).join(" · ")}</div></div>`).join("");
-    $("allCount").textContent = `${groups.reduce((s, g) => s + g.names.length, 0)} personas, ${groups.length} turnos distintos`;
+    // Todos los turnos de este día (panel bajo «Persona»): cada turno se puede pulsar.
+    $("allDay").textContent = dayText;
+    $("allShifts").innerHTML = all.map(g => {
+      const k = shiftKey(g.times);
+      const cls = ["grp", person && g.names.includes(person) ? "mine" : "", k === shiftSel ? "on" : ""].join(" ");
+      return `<button type="button" class="${cls}" data-key="${esc(k)}"><span class="gt">${esc(shiftLabel(g.times))} <small>(${g.names.length})</small></span>` +
+        `<span class="gn">${g.names.map(esc).join(" · ")}</span></button>`;
+    }).join("");
+    $("allCount").textContent = `${all.reduce((s, g) => s + g.names.length, 0)} personas · ${all.length} turnos distintos`;
+    // La lista baja sola hasta el turno elegido o el de la persona.
+    const list = $("allShifts"), cur = list.querySelector(".grp.on") || list.querySelector(".grp.mine");
+    if (cur) list.scrollTop = cur.offsetTop - list.offsetTop - 8;
+  }
+
+  /* Grupos de un turno: con «highlight», el de la persona buscada (resaltada y primera);
+     sin él, el turno elegido en la lista del día (rep es una persona cualquiera de ese turno). */
+  function crewHtml(rep, highlight) {
+    const t = worked(data, rep, dayKey);
+    const groups = slotGroups(data, rep, dayKey);
+    const split = groups.length > 1;
+    const li = n => `<li class="pick" data-name="${esc(n)}">${esc(n)}</li>`;
+    const segments = (list, cls) => {
+      const byShift = [];
+      for (const m of list) {
+        const last = byShift[byShift.length - 1];
+        if (last && shiftKey(last.times) === shiftKey(m.times)) last.names.push(m.name);
+        else byShift.push({ times: m.times, names: [m.name] });
+      }
+      return byShift.map(b => `<div class="cluster ${cls}"><div class="ct">${esc(shiftLabel(b.times))}</div><ul class="mates">` +
+        b.names.map(li).join("") + `</ul></div>`).join("");
+    };
+    let html = `<div class="shift">${esc(shiftLabel(t))}<span class="dur">${hm(minutesOf(t))}</span></div>`;
+    groups.forEach((g, i) => {
+      const tag = split ? `${PART[i] || i + 1 + "ª"} parte` : "Turno";
+      const crew = highlight ? g.same : [rep, ...g.same].sort((a, b) => a.localeCompare(b, "es"));
+      const n = highlight ? g.same.length + g.other.length : crew.length;
+      const count = highlight ? (n === 0 ? "nadie más" : n === 1 ? "1 persona más" : n + " personas más")
+        : (n === 1 ? "1 persona" : n + " personas") + " con este turno";
+      html += `<div class="pgroup"><div class="phead2"><span class="tag">${tag}</span> ${esc(shiftLabel(g.slot))}` +
+        ` <small class="muted">· ${count}</small></div>` +
+        `<div class="cluster own"><ul class="mates">${highlight ? `<li class="me">${esc(rep)}</li>` : ""}` +
+        crew.map(li).join("") + `</ul></div>`;
+      if (g.other.length) html += `<div class="othertitle">Comparten esta parte, con otro horario</div>` + segments(g.other, "other");
+      html += `</div>`;
+    });
+    // Desplegable (abierto): turnos que empiezan a la misma hora pero salen a otra. Un tramo por horario.
+    const starts = sameStart(data, rep, dayKey);
+    const total = new Set(starts.flatMap(p => p.list.map(m => m.name))).size;
+    html += `<details class="starts" open><summary>Turnos que empiezan a la misma hora · ${total === 0 ? "nadie" : total === 1 ? "1 persona" : total + " personas"}</summary>` +
+      starts.map((p, i) => `<div class="sstitle">${split ? `${PART[i] || i + 1 + "ª"} parte · ` : ""}entran a las ${esc(p.slot[0])}</div>` +
+        (p.list.length ? segments(p.list, "start") : `<p class="muted">Nadie más aparte de los que ya salen arriba.</p>`)).join("") + `</details>`;
+    return html;
   }
 
   $("fileInput").addEventListener("change", e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ""; });
@@ -608,18 +654,34 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   document.addEventListener("dragleave", e => { if (!e.relatedTarget) drop.classList.remove("over"); });
   document.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
   const narrow = () => matchMedia("(max-width: 860px)").matches;
+  // Baja hasta el resultado si queda fuera de la pantalla.
+  const showResult = () => { const r = $("resultPanel").getBoundingClientRect(); if (r.top > innerHeight - 140 || r.top < 0) $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  function choosePerson(name) {
+    person = name; shiftSel = null;
+    renderPeople(); renderCalendar(); renderResult();
+  }
   $("search").addEventListener("input", renderPeople);
   $("people").addEventListener("click", e => {
     const b = e.target.closest(".person"); if (!b) return;
-    person = b.dataset.name; renderPeople(); renderCalendar(); renderResult();
+    choosePerson(b.dataset.name);
     if (narrow()) $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("calendar").addEventListener("click", e => {
     const b = e.target.closest(".day"); if (!b) return;
-    dayKey = b.dataset.day; renderCalendar(); renderResult();
-    // Si el resultado queda fuera de la pantalla, baja hasta él.
-    const r = $("resultPanel").getBoundingClientRect();
-    if (r.top > innerHeight - 140) $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    dayKey = b.dataset.day; renderCalendar(); renderResult(); showResult();
+  });
+  // Pulsar un turno de la lista del día lo muestra; pulsarlo otra vez vuelve a la persona.
+  $("allShifts").addEventListener("click", e => {
+    const b = e.target.closest(".grp"); if (!b) return;
+    shiftSel = shiftSel === b.dataset.key ? null : b.dataset.key;
+    renderResult(); if (shiftSel) showResult();
+  });
+  // Pulsar un nombre en los grupos elige a esa persona.
+  $("result").addEventListener("click", e => {
+    if (e.target.closest("#backPerson")) { shiftSel = null; renderResult(); return; }
+    const li = e.target.closest("li.pick"); if (!li) return;
+    choosePerson(li.dataset.name);
+    $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("changePerson").addEventListener("click", () => { $("search").focus(); $("search").select(); $("pickPanel").scrollIntoView({ behavior: "smooth" }); });
   render();
