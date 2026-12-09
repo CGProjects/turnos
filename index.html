@@ -181,7 +181,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 12:47</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 13:31</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -414,14 +414,17 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440 || 1440;
 
-  /* Quien sale antes se une a su grupo. Los grupos suelen ser de 4: si un turno lo tienen
-     exactamente 3 personas, puede faltar una que sale antes. Solo para franjas que empiezan
-     a las 19:30 o más tarde (tarde-noche). Si en esa franja del grupo entra a la misma hora UNA
-     sola persona más (el resto de su turno idéntico al del grupo) y sale antes que el grupo,
-     se cuenta dentro de ese grupo. Si entran dos o más, o la única sale más tarde, no se une
-     nadie (no se adivina).
+  /* Quien sale antes se une a su grupo. Una persona que está sola (nadie más tiene su mismo
+     turno) se cuenta dentro de un grupo (3 o más personas con el mismo turno) si en una franja
+     entra a la misma hora que el grupo, sale antes que él y sale a las 19:30 o más tarde,
+     y el resto de su turno es idéntico al del grupo. Vale para turnos partidos.
+     Excepciones: los grupos de 15:15–01:15, 17:30–01:15 y 18:00–01:15 no suman a nadie.
+     Si encaja con más de un grupo, no se une a ninguno (no se adivina).
      Devuelve Map nombre -> { times: turno del grupo, part: franja que cambia, end: su hora de salida }. */
-  const EARLY_SIZE = 3, EARLY_FROM = "19:30";
+  const EARLY_MIN = 3, EARLY_OUT = "19:30";
+  const EARLY_EXCEPT = ["15:15 01:15", "17:30 01:15", "18:00 01:15"];
+  /* Hora de salida contada desde el inicio del día del turno (las 00:35 de la noche cuentan como 24:35). */
+  const outAt = (a, b) => mins(a) + span(a, b);
   function earlyJoins(data, dayKey) {
     const shift = new Map(), byKey = new Map();
     for (const name of Object.keys(data.people)) {
@@ -432,23 +435,23 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       if (!byKey.has(k)) byKey.set(k, []);
       byKey.get(k).push(name);
     }
-    const joins = new Map();
+    const found = new Map(); // persona sola -> grupos con los que encaja
     for (const [key, members] of byKey) {
-      if (members.length !== EARLY_SIZE) continue;
+      if (members.length < EARLY_MIN || EARLY_EXCEPT.includes(key)) continue;
       const T = shift.get(members[0]);
       for (let p = 0; p < T.length / 2; p++) {
-        if (T[2 * p] < EARLY_FROM) continue;
-        const extra = [];
         for (const [name, t] of shift) {
-          if (t.length !== T.length || shiftKey(t) === key || t[2 * p] !== T[2 * p]) continue;
-          if (t.every((x, i) => i === 2 * p + 1 || x === T[i])) extra.push(name);
+          if (byKey.get(shiftKey(t)).length !== 1 || t.length !== T.length || t[2 * p] !== T[2 * p]) continue;
+          if (!t.every((x, i) => i === 2 * p + 1 || x === T[i])) continue;
+          const mine = outAt(t[2 * p], t[2 * p + 1]), theirs = outAt(T[2 * p], T[2 * p + 1]);
+          if (mine >= theirs || mine < mins(EARLY_OUT)) continue;
+          if (!found.has(name)) found.set(name, []);
+          found.get(name).push({ times: T, part: p, end: t[2 * p + 1] });
         }
-        if (extra.length !== 1) continue;
-        const L = extra[0], t = shift.get(L);
-        if (!joins.has(L) && span(t[2 * p], t[2 * p + 1]) < span(T[2 * p], T[2 * p + 1]))
-          joins.set(L, { times: T, part: p, end: t[2 * p + 1] });
       }
     }
+    const joins = new Map();
+    for (const [name, list] of found) if (list.length === 1) joins.set(name, list[0]);
     return joins;
   }
   /* Turno con el que cuenta cada persona para agruparla: el suyo, o el de su grupo si sale antes. */
