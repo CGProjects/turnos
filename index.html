@@ -151,6 +151,10 @@ summary{cursor:pointer;font-weight:600}
 .rtools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .chk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--board)}
+.rank tr.ghead{cursor:pointer}
+.rank tr.ghead:hover td{background:var(--tint)}
+.rank tr.ghead b::before{content:"▸ ";display:inline-block;width:1em;color:var(--muted)}
+.rank tr.ghead.open b::before{content:"▾ "}
 .rank tr.ghead td{padding:18px 8px 8px;border-bottom:2px solid var(--board);font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
 .rank tr.ghead td span{display:block;font:400 13.5px/1.3 Barlow,"Segoe UI",sans-serif;color:var(--muted);margin-top:2px}
 .rank tbody:first-of-type tr.ghead td{padding-top:8px}
@@ -160,7 +164,6 @@ summary{cursor:pointer;font-weight:600}
 .rank tr.me td{background:var(--soft);color:var(--soft-ink)}
 .rank tr.zero td{color:var(--muted)}
 .rname{border:0;background:none;padding:0;text-align:left;font:500 14px/1.25 Barlow,"Segoe UI",sans-serif;color:inherit}
-.rname:hover{text-decoration:underline}
 .bar{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:4px;min-width:120px}
 .bar i{display:block;height:100%;background:var(--board);border-radius:2px}
 
@@ -185,7 +188,10 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .viewing{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-weight:600;color:var(--muted)}
 .btn.small{min-height:36px;padding:5px 12px;font-size:14px}
 .mates li.pick{cursor:pointer}
-.mates li.pick:hover{text-decoration:underline}
+.mates li.pick:hover{background:var(--tint);border-radius:6px}
+.cluster.other li.pick:hover{background:color-mix(in srgb,var(--hivis) 18%,var(--panel))}
+.rank tbody tr:not(.ghead):not(.avg):hover td{background:var(--tint);cursor:pointer}
+.rank tr.me:hover td{background:var(--soft)}
 
 footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
 </style>
@@ -229,7 +235,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   <section id="rankView" hidden>
     <div class="rhead"><h2>Ranking de horas</h2><div class="rtools"><label class="chk"><input type="checkbox" id="rankGroup" checked> Separar por rotación</label><input type="search" id="rankSearch" placeholder="Buscar persona" autocomplete="off"></div></div>
     <p class="muted sub" id="rankInfo"></p>
-    <p class="muted hint">Pulsa una columna para ordenar; pulsa un nombre para ir a esa persona.</p>
+    <p class="muted hint">Pulsa un grupo para desplegarlo, una columna para ordenar y una persona para ir a su calendario.</p>
     <div class="tablewrap"><table class="rank" id="rankTable"></table></div>
   </section>
 
@@ -247,10 +253,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
     </div>
     <section id="personPanel">
-      <div class="phead"><div class="pname"><h2 id="personName"></h2><span id="personHours" class="hours" hidden></span></div><button type="button" class="btn ghost" id="changePerson">Cambiar persona</button></div>
+      <div class="phead"><div class="pname"><h2 id="personName"></h2></div><button type="button" class="btn ghost" id="changePerson">Cambiar persona</button></div>
       <div id="summary"></div>
       <div id="calendar"></div>
-      <p class="legend" id="legend" hidden><i class="m">M</i> madrugue <i class="n">N</i> nocturnas <i class="f">F</i> jornada fraccionada</p>
+      <p class="legend" id="legend" hidden><i class="f">F</i> jornada fraccionada</p>
     </section>
     <section id="resultPanel">
       <h3 id="dayTitle"></h3>
@@ -258,7 +264,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 16:28</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 16:35</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -696,12 +702,6 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       `<button type="button" class="person${n === person ? " on" : ""}" data-name="${esc(n)}">${esc(n)}</button>`).join("")
       || `<p class="muted">Nadie coincide con «${esc($("search").value)}».</p>`;
     $("personName").textContent = person || "Elige una persona";
-    if (person) {
-      const h = personStats(data, person);
-      $("personHours").textContent = `${hm(h.minutes)} este mes · ${h.days} ${h.days === 1 ? "día" : "días"} de trabajo` +
-        (h.vac ? ` + ${h.vac} de vacaciones` : "") + (h.perm ? ` + ${h.perm} de permiso` : "");
-    }
-    $("personHours").hidden = !person;
     renderSummary();
   }
 
@@ -720,7 +720,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
         ? slots(t).map(f => { const [a, b] = f.split("-"); return `<i class="fr"><span>${a}</span><span class="d">–</span><span>${b}</span></i>`; }).join("")
         : (person ? "libre" : "");
       const row = person && t && !away[d.key] ? dayRow(person, d.key) : null;
-      const marks = row ? (row.madrugue ? `<i class="m">M</i>` : "") + (row.nightMin ? `<i class="n">N</i>` : "") + (row.split ? `<i class="f">F</i>` : "") : "";
+      const marks = row && row.split ? `<i class="f">F</i>` : "";
       html += `<button type="button" class="${cls}" data-day="${d.key}"><b>${d.day}</b><span>${label}</span>${marks ? `<em class="mk">${marks}</em>` : ""}</button>`;
     }
     cal.innerHTML = html;
@@ -881,6 +881,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     return out;
   }
 
+  const openGroups = new Set();
   function renderRank() {
     const q = fold($("rankSearch").value.trim());
     const grouped = $("rankGroup").checked;
@@ -895,7 +896,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const row = (s, i, g) => {
       const own = g && g.perPerson ? `<small class="muted"> · días ${s.rot.days}</small>` : "";
       const ch = own + (s.rot && s.rot.type && s.rot.changes ? `<small class="muted"> · ${s.rot.changes} ${s.rot.changes === 1 ? "día cambiado" : "días cambiados"}</small>` : "");
-      return `<tr class="${s.name === person ? "me" : ""}${s.minutes === 0 ? " zero" : ""}"><td class="num muted">${i + 1}</td>` +
+      return `<tr class="${s.name === person ? "me" : ""}${s.minutes === 0 ? " zero" : ""}" data-name="${esc(s.name)}"><td class="num muted">${i + 1}</td>` +
         `<td><button type="button" class="rname" data-name="${esc(s.name)}">${esc(s.name)}</button>${grouped ? ch : ""}` +
         `<span class="bar"><i style="width:${(colVal(c, s) / max * 100).toFixed(1)}%"></i></span></td>` +
         RANK_COLS.map(col => `<td class="num${col.key === rankSort.key ? " sorted" : ""}">${fmt(col, s)}</td>`).join("") + `</tr>`;
@@ -905,8 +906,9 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     for (const g of groups) {
       const list = sortList(g.list), shown = list.map((s, i) => (q && !fold(s.name).includes(q)) ? "" : row(s, i, g)).join("");
       if (!shown) continue;
-      body += `<tbody>` + (g.title ? `<tr class="ghead"><td colspan="${RANK_COLS.length + 2}"><b>${g.title}</b> · ${g.list.length} ${g.list.length === 1 ? "persona" : "personas"}<span>${g.sub}</span></td></tr>` : "") +
-        avgRow(g.title ? "Media del grupo" : "Media", g.list) + shown + `</tbody>`;
+      const open = !g.title || !!q || openGroups.has(g.title);
+      body += `<tbody>` + (g.title ? `<tr class="ghead${open ? " open" : ""}" data-group="${esc(g.title)}"><td colspan="${RANK_COLS.length + 2}"><b>${g.title}</b> · ${g.list.length} ${g.list.length === 1 ? "persona" : "personas"}<span>${g.sub}</span></td></tr>` : "") +
+        avgRow(g.title ? "Media del grupo" : "Media", g.list) + (open ? shown : "") + `</tbody>`;
     }
     $("rankTable").innerHTML = `<thead><tr><th class="num">#</th><th>Persona</th>` +
       RANK_COLS.map(col => `<th class="num"><button type="button" data-sort="${col.key}" title="${esc(col.tip)}"${col.key === rankSort.key ? ` class="on"` : ""}>${col.label}${col.key === rankSort.key ? (rankSort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`).join("") +
@@ -924,7 +926,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const hsr = v => hs(Math.round(v));
     const tile = (label, value, sub, attrs) => `<${attrs ? "button type=\"button\"" : "div"} class="stile"${attrs || ""}><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</${attrs ? "button" : "div"}>`;
     box.innerHTML = `<details${summaryOpen ? " open" : ""}><summary>Resumen del mes${r.pos ? ` · puesto ${r.pos} de ${r.of} en horas` : ""}</summary><div class="stiles">` +
-      tile("Horas", hs(s.minutes), "media " + hsr(avg.minutes)) +
+      tile("Horas", hs(s.minutes), `${s.days} ${s.days === 1 ? "día" : "días"}` + (s.vac ? ` + ${s.vac} vac.` : "") + (s.perm ? ` + ${s.perm} perm.` : "") + " · media " + hsr(avg.minutes)) +
       tile("Madrugues", s.madrugues, "media " + n1(avg.madrugues)) +
       tile("Nocturnas", hs(s.nightMin), "media " + hsr(avg.nightMin)) +
       tile("Fraccionadas", s.split, (s.splitLong ? `${s.splitLong} con más de 5 h de corte · ` : "") + "media " + n1(avg.split)) +
@@ -984,9 +986,11 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   $("rankSearch").addEventListener("input", renderRank);
   $("rankGroup").addEventListener("change", renderRank);
   $("rankTable").addEventListener("click", e => {
+    const gh = e.target.closest("tr.ghead");
+    if (gh) { const t = gh.dataset.group; openGroups.has(t) ? openGroups.delete(t) : openGroups.add(t); renderRank(); return; }
     const h = e.target.closest("button[data-sort]");
     if (h) { rankSort = h.dataset.sort === rankSort.key ? { key: h.dataset.sort, dir: -rankSort.dir } : { key: h.dataset.sort, dir: -1 }; renderRank(); return; }
-    const n = e.target.closest(".rname"); if (!n) return;
+    const n = e.target.closest("tr[data-name]"); if (!n) return;
     choosePerson(n.dataset.name); setMode("crew"); scrollTo({ top: 0, behavior: "smooth" });
   });
   $("summary").addEventListener("click", e => {
