@@ -137,9 +137,6 @@ summary{cursor:pointer;font-weight:600}
 .modes button.on{color:var(--ink);border-bottom-color:var(--board)}
 .modes button:hover{color:var(--ink)}
 .mode-rank #workspace{display:none}
-.mode-profile #shiftsPanel,.mode-profile #personPanel,.mode-profile #resultPanel{display:none}
-#profilePanel{grid-column:2;grid-row:1 / span 2}
-@media(max-width:860px){#profilePanel{grid-column:auto;grid-row:auto}}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rhead h2{margin:0}
 #rankSearch{padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink);min-width:220px}
@@ -159,16 +156,22 @@ summary{cursor:pointer;font-weight:600}
 .rname:hover{text-decoration:underline}
 .bar{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:4px;min-width:120px}
 .bar i{display:block;height:100%;background:var(--board);border-radius:2px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:4px 0 18px}
-.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-.tile span{font-size:13px;font-weight:600;color:var(--muted)}
-.tile b{font:700 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
-.tile small{font-size:12.5px;color:var(--muted)}
-.days td.tags i{display:inline-block;font-style:normal;font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;margin:1px 4px 1px 0;background:var(--tint)}
-.days .tag-m{background:var(--soft)!important;color:var(--soft-ink)}
-.days .tag-n{background:#1c2a40!important;color:#fff}
-.days .tag-f{background:var(--hivis-soft)!important;color:var(--hivis)}
-.note2{font-size:13px;margin-top:14px}
+
+#summary details{margin:0 0 14px;border:0;padding:0}
+#summary summary{font-size:15px;color:var(--muted);margin-bottom:8px}
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.stile{border:1px solid var(--line);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:1px;text-align:left;background:none;font:inherit;color:inherit}
+button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
+.stile span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.stile b{font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+.stile small{font-size:12px;color:var(--muted)}
+.day .mk{margin-top:auto;display:flex;gap:2px;font-style:normal}
+.mk i,.legend i{font:700 10px/1 Barlow,"Segoe UI",sans-serif;font-style:normal;border-radius:3px;padding:2px 3px}
+.mk i.m,.legend i.m{background:var(--soft);color:var(--soft-ink);box-shadow:inset 0 0 0 1px var(--soft-line)}
+.mk i.n,.legend i.n{background:#1c2a40;color:#fff;box-shadow:inset 0 0 0 1px #3a4f72}
+.mk i.f,.legend i.f{background:var(--hivis-soft);color:var(--hivis);box-shadow:inset 0 0 0 1px var(--hivis)}
+.legend{margin:10px 0 0;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.legend i{margin-left:8px}.legend i:first-child{margin-left:0}
 .pname{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 .hours{margin:0;color:var(--muted);font-size:15px;font-weight:500}
 .shift .dur{display:block;font:500 15px/1.4 Barlow,"Segoe UI",sans-serif;opacity:.85;margin-top:4px}
@@ -214,7 +217,6 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   <nav class="modes" id="modes">
     <button type="button" data-mode="crew" class="on">Con quién trabajo</button>
     <button type="button" data-mode="rank">Ranking de horas</button>
-    <button type="button" data-mode="profile">Perfil</button>
   </nav>
 
   <section id="rankView" hidden>
@@ -239,16 +241,17 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </div>
     <section id="personPanel">
       <div class="phead"><div class="pname"><h2 id="personName"></h2><span id="personHours" class="hours" hidden></span></div><button type="button" class="btn ghost" id="changePerson">Cambiar persona</button></div>
+      <div id="summary"></div>
       <div id="calendar"></div>
+      <p class="legend" id="legend" hidden><i class="m">M</i> madrugue <i class="n">N</i> nocturnas <i class="f">F</i> jornada fraccionada</p>
     </section>
-    <section id="profilePanel" hidden></section>
     <section id="resultPanel">
       <h3 id="dayTitle"></h3>
       <div id="result"></div>
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 15:25</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 15:43</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -656,6 +659,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
         (h.vac ? ` + ${h.vac} de vacaciones` : "") + (h.perm ? ` + ${h.perm} de permiso` : "");
     }
     $("personHours").hidden = !person;
+    renderSummary();
   }
 
   function renderCalendar() {
@@ -672,9 +676,12 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       const label = away[d.key] ? REASON[away[d.key]] : t
         ? slots(t).map(f => { const [a, b] = f.split("-"); return `<i class="fr"><span>${a}</span><span class="d">–</span><span>${b}</span></i>`; }).join("")
         : (person ? "libre" : "");
-      html += `<button type="button" class="${cls}" data-day="${d.key}"><b>${d.day}</b><span>${label}</span></button>`;
+      const row = person && t && !away[d.key] ? dayRow(person, d.key) : null;
+      const marks = row ? (row.madrugue ? `<i class="m">M</i>` : "") + (row.nightMin ? `<i class="n">N</i>` : "") + (row.split ? `<i class="f">F</i>` : "") : "";
+      html += `<button type="button" class="${cls}" data-day="${d.key}"><b>${d.day}</b><span>${label}</span>${marks ? `<em class="mk">${marks}</em>` : ""}</button>`;
     }
     cal.innerHTML = html;
+    $("legend").hidden = !person;
   }
 
   const hm = m => `${Math.floor(m / 60)} h` + (m % 60 ? ` ${String(m % 60).padStart(2, "0")} min` : "");
@@ -741,7 +748,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       return byShift.map(b => `<div class="cluster ${cls}"><div class="ct">${label(b.times, slot)}</div><ul class="mates">` +
         b.names.map(li).join("") + `</ul></div>`).join("");
     };
-    let html = `<div class="shift">${esc(shiftLabel(t))}<span class="dur">${hm(minutesOf(t))}</span></div>`;
+    let html = `<div class="shift">${esc(shiftLabel(t))}<span class="dur">${[hm(minutesOf(t)), ...dayTags(dayRow(rep, dayKey))].join(" · ")}</span></div>`;
     groups.forEach((g, i) => {
       const tag = split ? `${PART[i] || i + 1 + "ª"} parte` : "Turno";
       const crew = highlight ? g.same : [rep, ...g.same].sort((a, b) => a.localeCompare(b, "es"));
@@ -770,6 +777,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const hs = m => `${Math.floor(m / 60)} h` + (m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : "");
   /* Resumen de todos (se calcula una vez por PDF). */
   const allStats = () => stats || (stats = Object.keys(data.people).map(n => personStats(data, n)));
+  const statsOf = name => allStats().find(s => s.name === name);
   const avgDay = s => s.days ? Math.round(s.workMin / s.days) : 0;
   const RANK_COLS = [
     { key: "minutes", label: "Horas", fmt: s => hs(s.minutes), tip: "Horas del mes, incluidas vacaciones y permisos" },
@@ -798,12 +806,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   function setMode(m) {
     mode = m;
     for (const b of document.querySelectorAll("#modes button")) b.classList.toggle("on", b.dataset.mode === m);
-    document.body.classList.remove("mode-crew", "mode-rank", "mode-profile");
+    document.body.classList.remove("mode-crew", "mode-rank");
     document.body.classList.add("mode-" + m);
     $("rankView").hidden = m !== "rank";
-    $("profilePanel").hidden = m !== "profile";
     if (m === "rank") renderRank();
-    if (m === "profile") renderProfile();
   }
 
   function renderRank() {
@@ -825,39 +831,32 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
         RANK_COLS.map(col => `<td class="num${col.key === rankSort.key ? " sorted" : ""}">${fmt(col, s)}</td>`).join("") + `</tr>`).join("") + `</tbody>`;
   }
 
-  function renderProfile() {
-    const box = $("profilePanel");
-    if (!person) { box.innerHTML = `<h2>Perfil</h2><p class="muted">Elige una persona para ver el resumen de su mes.</p>`; return; }
-    const s = allStats().find(x => x.name === person), avg = averages(), r = rankOf(person);
-    const cmp = (v, a, f) => `<small>media ${f(a)}</small>`;
+  /* Resumen del mes de la persona (junto al nombre, en «Con quién trabajo»), con la media de todos. */
+  let summaryOpen = null;
+  function renderSummary() {
+    const box = $("summary");
+    if (!person) { box.innerHTML = ""; return; }
+    if (summaryOpen === null) summaryOpen = !narrow();
+    const s = statsOf(person), avg = averages(), r = rankOf(person);
     const n1 = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
     const hsr = v => hs(Math.round(v));
-    const tile = (label, value, sub) => `<div class="tile"><span>${label}</span><b>${value}</b>${sub || ""}</div>`;
-    const extra = [s.vac ? `${s.vac} de vacaciones` : "", s.perm ? `${s.perm} de permiso` : "", s.baja ? `${s.baja} de baja` : ""].filter(Boolean).join(" · ");
-    let html = `<div class="phead"><div class="pname"><h2>${esc(person)}</h2>` +
-      (r.pos ? `<span class="hours">Puesto ${r.pos} de ${r.of} en horas</span>` : "") + `</div></div>`;
-    html += `<div class="tiles">` +
-      tile("Horas del mes", hs(s.minutes), `<small>${s.days} días de trabajo${extra ? " · " + extra : ""}</small>` + cmp(0, avg.minutes, hsr)) +
-      tile("Media por día", hs(avgDay(s)), cmp(0, avg.avg, hsr)) +
-      tile("Madrugues", s.madrugues, `<small>empiezan entre 2:00 y 6:55</small>` + cmp(0, avg.madrugues, n1)) +
-      tile("Horas nocturnas", hs(s.nightMin), `<small>entre 22:00 y 6:00</small>` + cmp(0, avg.nightMin, hsr)) +
-      tile("Jornadas fraccionadas", s.split, (s.splitLong ? `<small>${s.splitLong} con más de 5 h de interrupción</small>` : "") + cmp(0, avg.split, n1)) +
-      tile("Horas en domingo", hs(s.sundayMin), `<small>${s.sundays} ${s.sundays === 1 ? "domingo" : "domingos"} · ${s.saturdays} ${s.saturdays === 1 ? "sábado" : "sábados"}</small>` + cmp(0, avg.sundayMin, hsr)) +
-      tile("Manutención", s.meals, `<small>días con la ayuda</small>` + cmp(0, avg.meals, n1)) +
-      tile("Racha más larga", `${s.streak} ${s.streak === 1 ? "día" : "días"}`, `<small>seguidos trabajando</small>`) +
-      tile("Descanso más corto", s.minRest ? hs(s.minRest.minutes) : "—", s.minRest ? `<small>entre turnos, antes del ${+s.minRest.key.slice(8)}</small>` : "") +
-      `</div>`;
-    html += `<table class="days"><thead><tr><th>Día</th><th>Turno</th><th class="num">Horas</th><th>Convenio</th></tr></thead><tbody>` +
-      s.list.map(d => {
-        const dd = data.days.find(x => x.key === d.key), dow = (new Date(dd.year, dd.month - 1, dd.day).getDay() + 6) % 7;
-        const tags = [d.madrugue ? `<i class="tag-m">Madrugue</i>` : "", d.nightMin ? `<i class="tag-n">Nocturnas ${hs(d.nightMin)}</i>` : "",
-          d.split ? `<i class="tag-f">Fraccionada${d.gap > 300 ? " &gt; 5 h" : ""}</i>` : "", d.sundayMin ? `<i class="tag-d">Domingo ${hs(d.sundayMin)}</i>` : "",
-          d.meal ? `<i class="tag-c">Manutención</i>` : ""].join("");
-        return `<tr><td>${WEEKDAYS[dow]} ${dd.day}</td><td>${esc(shiftLabel(d.times))}</td><td class="num">${hs(d.minutes)}</td><td class="tags">${tags}</td></tr>`;
-      }).join("") + `</tbody></table>`;
-    html += `<p class="muted note2">Según el I Convenio colectivo de Azul Handling (BOE-A-2025-16042): madrugue, art. 26.7; nocturnidad, art. 26.1; jornada fraccionada, art. 5.3 y 26.6; domingo, art. 26.5; manutención, art. 26.9. Los conceptos se cuentan solo en días trabajados. Los festivos no se cuentan porque el PDF no los indica.</p>`;
-    box.innerHTML = html;
+    const tile = (label, value, sub, attrs) => `<${attrs ? "button type=\"button\"" : "div"} class="stile"${attrs || ""}><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</${attrs ? "button" : "div"}>`;
+    box.innerHTML = `<details${summaryOpen ? " open" : ""}><summary>Resumen del mes${r.pos ? ` · puesto ${r.pos} de ${r.of} en horas` : ""}</summary><div class="stiles">` +
+      tile("Horas", hs(s.minutes), "media " + hsr(avg.minutes)) +
+      tile("Madrugues", s.madrugues, "media " + n1(avg.madrugues)) +
+      tile("Nocturnas", hs(s.nightMin), "media " + hsr(avg.nightMin)) +
+      tile("Fraccionadas", s.split, (s.splitLong ? `${s.splitLong} con más de 5 h de corte · ` : "") + "media " + n1(avg.split)) +
+      tile("Domingo", hs(s.sundayMin), "media " + hsr(avg.sundayMin)) +
+      tile("Manutención", s.meals, "media " + n1(avg.meals)) +
+      tile("Racha más larga", `${s.streak} ${s.streak === 1 ? "día" : "días"}`, "seguidos trabajando") +
+      (s.minRest ? tile("Descanso más corto", hs(s.minRest.minutes), `antes del ${+s.minRest.key.slice(8)} · ver día`, ` data-day="${s.minRest.key}"`) : "") +
+      `</div></details>`;
   }
+  /* Etiquetas del convenio de un día trabajado. */
+  const dayTags = row => !row ? [] : [row.madrugue ? "Madrugue" : "", row.nightMin ? `Nocturnas ${hs(row.nightMin)}` : "",
+    row.split ? `Fraccionada${row.gap > 300 ? " (más de 5 h de corte)" : ""}` : "", row.sundayMin ? `Domingo ${hs(row.sundayMin)}` : "",
+    row.meal ? "Manutención" : ""].filter(Boolean);
+  const dayRow = (name, key) => statsOf(name).list.find(r => r.key === key);
 
   $("fileInput").addEventListener("change", e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ""; });
   $("pick").addEventListener("click", () => $("fileInput").click());
@@ -873,14 +872,13 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   function choosePerson(name) {
     person = name; shiftSel = null;
     renderPeople(); renderCalendar(); renderResult();
-    if (mode === "profile") renderProfile();
     if (mode === "rank") renderRank();
   }
   $("search").addEventListener("input", renderPeople);
   $("people").addEventListener("click", e => {
     const b = e.target.closest(".person"); if (!b) return;
     choosePerson(b.dataset.name);
-    if (narrow()) $(mode === "profile" ? "profilePanel" : "personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (narrow()) $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("calendar").addEventListener("click", e => {
     const b = e.target.closest(".day"); if (!b) return;
@@ -906,8 +904,13 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const h = e.target.closest("button[data-sort]");
     if (h) { rankSort = h.dataset.sort === rankSort.key ? { key: h.dataset.sort, dir: -rankSort.dir } : { key: h.dataset.sort, dir: -1 }; renderRank(); return; }
     const n = e.target.closest(".rname"); if (!n) return;
-    choosePerson(n.dataset.name); setMode("profile"); scrollTo({ top: 0, behavior: "smooth" });
+    choosePerson(n.dataset.name); setMode("crew"); scrollTo({ top: 0, behavior: "smooth" });
   });
+  $("summary").addEventListener("click", e => {
+    const b = e.target.closest("[data-day]"); if (!b) return;
+    dayKey = b.dataset.day; shiftSel = null; renderCalendar(); renderResult(); showResult();
+  });
+  $("summary").addEventListener("toggle", e => { summaryOpen = e.target.open; }, true);
   $("changePerson").addEventListener("click", () => { $("search").focus(); $("search").select(); $("pickPanel").scrollIntoView({ behavior: "smooth" }); });
   render();
 })();
