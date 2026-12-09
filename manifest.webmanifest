@@ -1,7 +1,7 @@
 {
-  "name": "Â¿Con quiÃ©n trabajo?",
+  "name": "Lector de horarios PDF",
   "short_name": "Turnos",
-  "description": "Lee el PDF mensual de horarios de rampa y muestra con quiÃ©n trabaja cada persona cada dÃ­a.",
+  "description": "Lee el PDF mensual de horarios: con quién trabaja cada persona cada día, horas y rotaciones.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
