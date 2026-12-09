@@ -148,6 +148,13 @@ summary{cursor:pointer;font-weight:600}
 .rank .num,.days .num{text-align:right;white-space:nowrap}
 .rank th button{border:0;background:none;font:600 13px/1.2 Barlow,"Segoe UI",sans-serif;color:var(--muted);padding:2px 0;white-space:nowrap}
 .rank th button.on{color:var(--ink)}
+.rtools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--board)}
+.rank tr.ghead td{padding:18px 8px 8px;border-bottom:2px solid var(--board);font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+.rank tr.ghead td span{display:block;font:400 13.5px/1.3 Barlow,"Segoe UI",sans-serif;color:var(--muted);margin-top:2px}
+.rank tbody:first-of-type tr.ghead td{padding-top:8px}
+.rank td small{font-size:12px}
 .rank tr.avg td{font-weight:600;color:var(--muted);background:var(--tint)}
 .rank td.sorted{font-weight:700}
 .rank tr.me td{background:var(--soft);color:var(--soft-ink)}
@@ -220,9 +227,9 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   </nav>
 
   <section id="rankView" hidden>
-    <div class="rhead"><h2>Ranking de horas</h2><input type="search" id="rankSearch" placeholder="Buscar persona" autocomplete="off"></div>
+    <div class="rhead"><h2>Ranking de horas</h2><div class="rtools"><label class="chk"><input type="checkbox" id="rankGroup" checked> Separar por rotación</label><input type="search" id="rankSearch" placeholder="Buscar persona" autocomplete="off"></div></div>
     <p class="muted sub" id="rankInfo"></p>
-    <p class="muted hint">Pulsa una columna para ordenar; pulsa un nombre para ver su perfil.</p>
+    <p class="muted hint">Pulsa una columna para ordenar; pulsa un nombre para ir a esa persona.</p>
     <div class="tablewrap"><table class="rank" id="rankTable"></table></div>
   </section>
 
@@ -251,7 +258,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 15:43</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 15:49</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -593,7 +600,43 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     return st;
   }
 
-  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked, personStats };
+  /* ---------- Rotaciones (6-3, 4-4) ----------
+     Cada día del mes es: con turno (tiene horas, aunque sea vacaciones o permiso), libre (sin horas ni
+     color) o desconocido (ausencia sin horas). Se prueba cada rotación en cada desfase y se queda la que
+     menos días incumple. Cuenta si incumple como mucho 4 días y hay al menos 12 días conocidos. */
+  const ROTATIONS = [[6, 3], [4, 4]];
+  const ROT_MAX_CHANGES = 4, ROT_MIN_KNOWN = 12;
+  function rotationOf(data, name) {
+    const seq = data.days.map(d => {
+      const t = data.people[name]?.[d.key];
+      if (t && t.length) return 1;
+      return data.absent?.[name]?.[d.key] ? null : 0;
+    });
+    const known = seq.filter(v => v !== null).length;
+    let best = null;
+    for (const [on, off] of ROTATIONS) {
+      const L = on + off;
+      for (let p = 0; p < L; p++) {
+        let mis = 0;
+        seq.forEach((v, i) => { if (v !== null && v !== (((i + p) % L) < on ? 1 : 0)) mis++; });
+        if (!best || mis < best.changes) best = { type: `${on}-${off}`, on, L, phase: p, changes: mis };
+      }
+    }
+    if (known < ROT_MIN_KNOWN || best.changes > ROT_MAX_CHANGES) return { type: null, known, worked: seq.filter(v => v === 1).length };
+    // Días del mes que tocan trabajar según la rotación, en tramos: «1–4, 8–13, …».
+    const ranges = [];
+    data.days.forEach((d, i) => {
+      if (((i + best.phase) % best.L) >= best.on) return;
+      const last = ranges[ranges.length - 1];
+      if (last && last.i === i - 1) { last.to = d.day; last.i = i; } else ranges.push({ from: d.day, to: d.day, i });
+    });
+    best.days = ranges.map(r => r.from === r.to ? `${r.from}` : `${r.from}–${r.to}`).join(", ");
+    best.first = ranges.length ? ranges[0].i : 99;
+    best.key = `${best.type}:${best.phase}`;
+    return { ...best, known };
+  }
+
+  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked, personStats, rotationOf };
   const PART = ["1ª", "2ª", "3ª", "4ª"];
 
   /* ---------- Interfaz ---------- */
@@ -792,8 +835,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   ];
   const colVal = (c, s) => c.val ? c.val(s) : s[c.key];
   /* Media de quienes tienen horas este mes (los que están de baja todo el mes no cuentan). */
-  function averages() {
-    const act = allStats().filter(s => s.minutes > 0), out = {};
+  function averages(list) {
+    const act = (list || allStats()).filter(s => s.minutes > 0), out = {};
     for (const c of RANK_COLS) out[c.key] = act.length ? act.reduce((t, s) => t + colVal(c, s), 0) / act.length : 0;
     out.count = act.length;
     return out;
@@ -812,23 +855,62 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     if (m === "rank") renderRank();
   }
 
+  /* Grupos del ranking: el 6-3 se divide por desfase (grupos que trabajan los mismos días); el 4-4 va en un
+     solo bloque y cada persona muestra sus días. Después, quienes no siguen una rotación fija y quienes
+     no tienen turnos este mes. */
+  const ROT_SPLIT = ["6-3"];
+  function rotationGroups() {
+    const map = new Map(), other = [], none = [];
+    for (const s of allStats()) {
+      if (!s.rot) s.rot = rotationOf(data, s.name);
+      const key = s.rot.type && (ROT_SPLIT.includes(s.rot.type) ? s.rot.key : s.rot.type);
+      if (key) { if (!map.has(key)) map.set(key, { rot: s.rot, list: [] }); map.get(key).list.push(s); }
+      else if (s.minutes > 0 && s.rot.worked > 0) other.push(s); else none.push(s);
+    }
+    const order = ROTATIONS.map(([a, b]) => `${a}-${b}`);
+    const groups = [...map.values()].sort((a, b) => order.indexOf(a.rot.type) - order.indexOf(b.rot.type) || a.rot.first - b.rot.first);
+    const letters = {};
+    const out = groups.map(g => {
+      if (!ROT_SPLIT.includes(g.rot.type))
+        return { title: `Rotación ${g.rot.type}`, sub: "cada persona empieza un día distinto: sus días van junto al nombre", type: g.rot.type, list: g.list, perPerson: true };
+      letters[g.rot.type] = (letters[g.rot.type] || 0) + 1;
+      return { title: `Rotación ${g.rot.type} · grupo ${String.fromCharCode(64 + letters[g.rot.type])}`, sub: `trabajan los días ${g.rot.days}`, type: g.rot.type, list: g.list };
+    });
+    if (other.length) out.push({ title: "Sin rotación fija", sub: "no siguen el 6-3 ni el 4-4 este mes", list: other });
+    if (none.length) out.push({ title: "Sin turnos este mes", sub: "de baja o sin horas en el PDF", list: none });
+    return out;
+  }
+
   function renderRank() {
     const q = fold($("rankSearch").value.trim());
+    const grouped = $("rankGroup").checked;
     const c = RANK_COLS.find(x => x.key === rankSort.key);
-    const list = allStats().slice().sort((a, b) => (colVal(c, a) - colVal(c, b)) * rankSort.dir || a.name.localeCompare(b.name, "es"));
-    const max = Math.max(1, ...list.map(s => colVal(c, s)));
-    const avg = averages();
+    const sortList = l => l.slice().sort((a, b) => (colVal(c, a) - colVal(c, b)) * rankSort.dir || a.name.localeCompare(b.name, "es"));
+    const max = Math.max(1, ...allStats().map(s => colVal(c, s)));
     const fmt = (col, s) => col.fmt ? col.fmt(s) : colVal(col, s);
-    const fmtAvg = col => ["minutes", "nightMin", "sundayMin", "avg"].includes(col.key) ? hs(Math.round(avg[col.key])) : avg[col.key].toFixed(1).replace(".", ",");
-    $("rankInfo").textContent = `${data.title} · media de ${avg.count} personas con horas: ${hs(Math.round(avg.minutes))}`;
+    const fmtAvg = (avg, col) => ["minutes", "nightMin", "sundayMin", "avg"].includes(col.key) ? hs(Math.round(avg[col.key])) : avg[col.key].toFixed(1).replace(".", ",");
+    const avgRow = (label, list) => { const avg = averages(list); return avg.count ? `<tr class="avg"><td></td><td>${label}</td>` + RANK_COLS.map(col => `<td class="num">${fmtAvg(avg, col)}</td>`).join("") + `</tr>` : ""; };
+    const all = averages();
+    $("rankInfo").textContent = `${data.title} · media de ${all.count} personas con horas: ${hs(Math.round(all.minutes))}`;
+    const row = (s, i, g) => {
+      const own = g && g.perPerson ? `<small class="muted"> · días ${s.rot.days}</small>` : "";
+      const ch = own + (s.rot && s.rot.type && s.rot.changes ? `<small class="muted"> · ${s.rot.changes} ${s.rot.changes === 1 ? "día cambiado" : "días cambiados"}</small>` : "");
+      return `<tr class="${s.name === person ? "me" : ""}${s.minutes === 0 ? " zero" : ""}"><td class="num muted">${i + 1}</td>` +
+        `<td><button type="button" class="rname" data-name="${esc(s.name)}">${esc(s.name)}</button>${grouped ? ch : ""}` +
+        `<span class="bar"><i style="width:${(colVal(c, s) / max * 100).toFixed(1)}%"></i></span></td>` +
+        RANK_COLS.map(col => `<td class="num${col.key === rankSort.key ? " sorted" : ""}">${fmt(col, s)}</td>`).join("") + `</tr>`;
+    };
+    const groups = grouped ? rotationGroups() : [{ list: allStats() }];
+    let body = "";
+    for (const g of groups) {
+      const list = sortList(g.list), shown = list.map((s, i) => (q && !fold(s.name).includes(q)) ? "" : row(s, i, g)).join("");
+      if (!shown) continue;
+      body += `<tbody>` + (g.title ? `<tr class="ghead"><td colspan="${RANK_COLS.length + 2}"><b>${g.title}</b> · ${g.list.length} ${g.list.length === 1 ? "persona" : "personas"}<span>${g.sub}</span></td></tr>` : "") +
+        avgRow(g.title ? "Media del grupo" : "Media", g.list) + shown + `</tbody>`;
+    }
     $("rankTable").innerHTML = `<thead><tr><th class="num">#</th><th>Persona</th>` +
       RANK_COLS.map(col => `<th class="num"><button type="button" data-sort="${col.key}" title="${esc(col.tip)}"${col.key === rankSort.key ? ` class="on"` : ""}>${col.label}${col.key === rankSort.key ? (rankSort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`).join("") +
-      `</tr><tr class="avg"><td></td><td>Media</td>` + RANK_COLS.map(col => `<td class="num">${fmtAvg(col)}</td>`).join("") + `</tr></thead><tbody>` +
-      list.map((s, i) => (q && !fold(s.name).includes(q)) ? "" :
-        `<tr class="${s.name === person ? "me" : ""}${s.minutes === 0 ? " zero" : ""}"><td class="num muted">${i + 1}</td>` +
-        `<td><button type="button" class="rname" data-name="${esc(s.name)}">${esc(s.name)}</button>` +
-        `<span class="bar"><i style="width:${(colVal(c, s) / max * 100).toFixed(1)}%"></i></span></td>` +
-        RANK_COLS.map(col => `<td class="num${col.key === rankSort.key ? " sorted" : ""}">${fmt(col, s)}</td>`).join("") + `</tr>`).join("") + `</tbody>`;
+      `</tr></thead>` + body;
   }
 
   /* Resumen del mes de la persona (junto al nombre, en «Con quién trabajo»), con la media de todos. */
@@ -900,6 +982,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   });
   $("modes").addEventListener("click", e => { const b = e.target.closest("button[data-mode]"); if (b) setMode(b.dataset.mode); });
   $("rankSearch").addEventListener("input", renderRank);
+  $("rankGroup").addEventListener("change", renderRank);
   $("rankTable").addEventListener("click", e => {
     const h = e.target.closest("button[data-sort]");
     if (h) { rankSort = h.dataset.sort === rankSort.key ? { key: h.dataset.sort, dir: -rankSort.dir } : { key: h.dataset.sort, dir: -1 }; renderRank(); return; }
