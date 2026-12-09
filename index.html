@@ -181,7 +181,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 12:18</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 12:47</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -414,11 +414,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440 || 1440;
 
-  /* Quien sale antes se une a su grupo. Aquí un grupo son 3 o más personas con el mismo turno.
-     Si en una franja del grupo entra a la misma hora UNA sola persona más (el resto de su turno
-     idéntico al del grupo) y sale antes que el grupo, se cuenta dentro de ese grupo.
-     Si entran dos o más, o la única sale más tarde, no se une nadie (no se adivina).
+  /* Quien sale antes se une a su grupo. Los grupos suelen ser de 4: si un turno lo tienen
+     exactamente 3 personas, puede faltar una que sale antes. Solo para franjas que empiezan
+     a las 19:30 o más tarde (tarde-noche). Si en esa franja del grupo entra a la misma hora UNA
+     sola persona más (el resto de su turno idéntico al del grupo) y sale antes que el grupo,
+     se cuenta dentro de ese grupo. Si entran dos o más, o la única sale más tarde, no se une
+     nadie (no se adivina).
      Devuelve Map nombre -> { times: turno del grupo, part: franja que cambia, end: su hora de salida }. */
+  const EARLY_SIZE = 3, EARLY_FROM = "19:30";
   function earlyJoins(data, dayKey) {
     const shift = new Map(), byKey = new Map();
     for (const name of Object.keys(data.people)) {
@@ -431,9 +434,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     }
     const joins = new Map();
     for (const [key, members] of byKey) {
-      if (members.length < 3) continue;
+      if (members.length !== EARLY_SIZE) continue;
       const T = shift.get(members[0]);
       for (let p = 0; p < T.length / 2; p++) {
+        if (T[2 * p] < EARLY_FROM) continue;
         const extra = [];
         for (const [name, t] of shift) {
           if (t.length !== T.length || shiftKey(t) === key || t[2 * p] !== T[2 * p]) continue;
