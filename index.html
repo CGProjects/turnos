@@ -131,6 +131,44 @@ summary{cursor:pointer;font-weight:600}
 .grp .gt{display:block;font:600 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
 .grp.mine{box-shadow:inset 4px 0 0 var(--board)}
 .grp.on{background:var(--soft);color:var(--soft-ink);border-radius:6px;box-shadow:inset 0 0 0 1px var(--soft-line)}
+.modes{display:none;gap:6px;margin:0 0 16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;box-shadow:inset 0 -2px 0 var(--line)}
+.loaded .modes{display:flex}
+.modes button{border:0;background:none;padding:10px 14px;font:600 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.modes button.on{color:var(--ink);border-bottom-color:var(--board)}
+.modes button:hover{color:var(--ink)}
+.mode-rank #workspace{display:none}
+.mode-profile #shiftsPanel,.mode-profile #personPanel,.mode-profile #resultPanel{display:none}
+#profilePanel{grid-column:2;grid-row:1 / span 2}
+@media(max-width:860px){#profilePanel{grid-column:auto;grid-row:auto}}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rhead h2{margin:0}
+#rankSearch{padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink);min-width:220px}
+.hint{font-size:13px;margin:-4px 0 10px}
+#rankView .sub{margin:6px 0 4px}
+.tablewrap{overflow-x:auto}
+.rank,.days{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rank th,.rank td,.days th,.days td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.rank .num,.days .num{text-align:right;white-space:nowrap}
+.rank th button{border:0;background:none;font:600 13px/1.2 Barlow,"Segoe UI",sans-serif;color:var(--muted);padding:2px 0;white-space:nowrap}
+.rank th button.on{color:var(--ink)}
+.rank tr.avg td{font-weight:600;color:var(--muted);background:var(--tint)}
+.rank td.sorted{font-weight:700}
+.rank tr.me td{background:var(--soft);color:var(--soft-ink)}
+.rank tr.zero td{color:var(--muted)}
+.rname{border:0;background:none;padding:0;text-align:left;font:500 14px/1.25 Barlow,"Segoe UI",sans-serif;color:inherit}
+.rname:hover{text-decoration:underline}
+.bar{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:4px;min-width:120px}
+.bar i{display:block;height:100%;background:var(--board);border-radius:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:4px 0 18px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.tile span{font-size:13px;font-weight:600;color:var(--muted)}
+.tile b{font:700 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.tile small{font-size:12.5px;color:var(--muted)}
+.days td.tags i{display:inline-block;font-style:normal;font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;margin:1px 4px 1px 0;background:var(--tint)}
+.days .tag-m{background:var(--soft)!important;color:var(--soft-ink)}
+.days .tag-n{background:#1c2a40!important;color:#fff}
+.days .tag-f{background:var(--hivis-soft)!important;color:var(--hivis)}
+.note2{font-size:13px;margin-top:14px}
 .pname{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 .hours{margin:0;color:var(--muted);font-size:15px;font-weight:500}
 .shift .dur{display:block;font:500 15px/1.4 Barlow,"Segoe UI",sans-serif;opacity:.85;margin-top:4px}
@@ -173,6 +211,19 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   <div class="error" id="error" hidden></div>
   <div class="problems" id="problems" hidden></div>
 
+  <nav class="modes" id="modes">
+    <button type="button" data-mode="crew" class="on">Con quién trabajo</button>
+    <button type="button" data-mode="rank">Ranking de horas</button>
+    <button type="button" data-mode="profile">Perfil</button>
+  </nav>
+
+  <section id="rankView" hidden>
+    <div class="rhead"><h2>Ranking de horas</h2><input type="search" id="rankSearch" placeholder="Buscar persona" autocomplete="off"></div>
+    <p class="muted sub" id="rankInfo"></p>
+    <p class="muted hint">Pulsa una columna para ordenar; pulsa un nombre para ver su perfil.</p>
+    <div class="tablewrap"><table class="rank" id="rankTable"></table></div>
+  </section>
+
   <div id="workspace" hidden>
     <div id="side">
     <section id="pickPanel">
@@ -190,13 +241,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       <div class="phead"><div class="pname"><h2 id="personName"></h2><span id="personHours" class="hours" hidden></span></div><button type="button" class="btn ghost" id="changePerson">Cambiar persona</button></div>
       <div id="calendar"></div>
     </section>
+    <section id="profilePanel" hidden></section>
     <section id="resultPanel">
       <h3 id="dayTitle"></h3>
       <div id="result"></div>
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 15:17</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 15:25</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -473,7 +525,72 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     return [...groups.values()].sort((a, b) => a.times[0].localeCompare(b.times[0]) || a.times.length - b.times.length || shiftKey(a.times).localeCompare(shiftKey(b.times)));
   }
 
-  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked };
+  /* ---------- Horas y conceptos del I Convenio colectivo de Azul Handling (BOE-A-2025-16042) ---------- */
+  const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  /* Duración de una franja (las que pasan de medianoche, como 20:50–00:35, cuentan bien). */
+  const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440 || 1440;
+  const minutesOf = t => { let m = 0; for (let i = 0; i + 1 < t.length; i += 2) m += span(t[i], t[i + 1]); return m; };
+  /* Franjas de un día en minutos desde las 00:00 de ese día; la que pasa de medianoche sigue (p. ej. 1440 + 35). */
+  function absSlots(t) {
+    const out = []; let base = 0, prev = -1;
+    for (let i = 0; i + 1 < t.length; i += 2) {
+      let s = mins(t[i]) + base;
+      if (s < prev) { base += 1440; s += 1440; }
+      const e = s + span(t[i], t[i + 1]);
+      out.push([s, e]); prev = e;
+    }
+    return out;
+  }
+  const overlap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
+  /* Art. 26.1: horas nocturnas, de 22:00 a 06:00. */
+  const NIGHT = [[0, 360], [1320, 1800], [2760, 3240]];
+  /* Art. 26.7: madrugue si la jornada empieza entre las 2:00 y las 6:55. */
+  const MADRUGUE = [120, 415];
+  /* Art. 26.9: manutención si un periodo continuado de 6 h o más incluye entera la franja 14–16 o 21–23. */
+  const MEAL = [[840, 960], [1260, 1380], [2280, 2400], [2700, 2820]];
+  /* Horas del mes: también suman los días en amarillo (vacaciones) y azul (permiso), con las horas de la casilla. */
+  const COUNTS = ["amarillo", "azul"];
+  /* Resumen del mes de una persona. Los conceptos del convenio solo se cuentan en días trabajados
+     (no en vacaciones ni permisos). Devuelve también el detalle de cada día trabajado. */
+  function personStats(data, name) {
+    const st = { name, minutes: 0, workMin: 0, days: 0, vac: 0, perm: 0, baja: 0, madrugues: 0, nightMin: 0,
+      split: 0, splitLong: 0, sundayMin: 0, sundays: 0, saturdays: 0, meals: 0, streak: 0, minRest: null, list: [] };
+    let run = 0, lastIdx = -2, prevEnd = null;
+    data.days.forEach((d, idx) => {
+      const away = data.absent?.[name]?.[d.key], t = data.people[name]?.[d.key];
+      if (away && !COUNTS.includes(away)) { st.baja++; return; }
+      if (!t || t.length < 2) return;
+      const total = minutesOf(t);
+      st.minutes += total;
+      if (away) { away === "amarillo" ? st.vac++ : st.perm++; return; }
+      st.days++; st.workMin += total;
+      const sl = absSlots(t), dow = new Date(d.year, d.month - 1, d.day).getDay();
+      const row = { key: d.key, times: t, minutes: total, madrugue: false, nightMin: 0, split: sl.length > 1, gap: 0, sundayMin: 0, meal: false };
+      row.madrugue = sl[0][0] >= MADRUGUE[0] && sl[0][0] <= MADRUGUE[1];
+      for (const [s, e] of sl) {
+        for (const [a, b] of NIGHT) row.nightMin += overlap(s, e, a, b);
+        if (dow === 0) row.sundayMin += overlap(s, e, 0, 1440);
+        if (dow === 6) row.sundayMin += overlap(s, e, 1440, 2880);
+        if (e - s >= 360 && MEAL.some(([a, b]) => s <= a && e >= b)) row.meal = true;
+      }
+      if (row.split) row.gap = sl[1][0] - sl[0][1];
+      st.madrugues += row.madrugue; st.nightMin += row.nightMin; st.sundayMin += row.sundayMin;
+      st.split += row.split; st.splitLong += row.split && row.gap > 300; st.meals += row.meal;
+      if (dow === 0) st.sundays++; if (dow === 6) st.saturdays++;
+      // Racha de días seguidos trabajando y descanso más corto entre el fin de un turno y el siguiente.
+      run = idx === lastIdx + 1 ? run + 1 : 1; lastIdx = idx; st.streak = Math.max(st.streak, run);
+      const start = idx * 1440 + sl[0][0];
+      if (prevEnd !== null && idx - Math.floor(prevEnd / 1440) <= 2) {
+        const rest = start - prevEnd;
+        if (st.minRest === null || rest < st.minRest.minutes) st.minRest = { minutes: rest, key: d.key };
+      }
+      prevEnd = idx * 1440 + sl[sl.length - 1][1];
+      st.list.push(row);
+    });
+    return st;
+  }
+
+  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked, personStats };
   const PART = ["1ª", "2ª", "3ª", "4ª"];
 
   /* ---------- Interfaz ---------- */
@@ -497,7 +614,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       const parsed = parseSchedule(await readPages(bytes));
       data = parsed;
       data.fileName = file.name;
-      shiftSel = null;
+      shiftSel = null; stats = null;
       if (!data.people[person]) person = null;
       const today = new Date();
       const tk = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -523,6 +640,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     renderPeople();
     renderCalendar();
     renderResult();
+    setMode(mode);
   }
 
   function renderPeople() {
@@ -533,8 +651,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       || `<p class="muted">Nadie coincide con «${esc($("search").value)}».</p>`;
     $("personName").textContent = person || "Elige una persona";
     if (person) {
-      const h = monthHours(person);
-      $("personHours").textContent = `${hm(h.m)} este mes · ${h.days} ${h.days === 1 ? "día" : "días"} de trabajo` +
+      const h = personStats(data, person);
+      $("personHours").textContent = `${hm(h.minutes)} este mes · ${h.days} ${h.days === 1 ? "día" : "días"} de trabajo` +
         (h.vac ? ` + ${h.vac} de vacaciones` : "") + (h.perm ? ` + ${h.perm} de permiso` : "");
     }
     $("personHours").hidden = !person;
@@ -559,25 +677,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     cal.innerHTML = html;
   }
 
-  /* ---------- Horas ---------- */
-  const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-  /* Duración de una franja (las que pasan de medianoche, como 20:50–00:35, cuentan bien). */
-  const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440 || 1440;
-  const minutesOf = t => { let m = 0; for (let i = 0; i + 1 < t.length; i += 2) m += span(t[i], t[i + 1]); return m; };
   const hm = m => `${Math.floor(m / 60)} h` + (m % 60 ? ` ${String(m % 60).padStart(2, "0")} min` : "");
-  /* Horas del mes de una persona: suma de sus turnos. Los días en amarillo (vacaciones) y azul
-     (permiso) también cuentan, con las horas escritas en la casilla; morado y verde (baja) no. */
-  const COUNTS = ["amarillo", "azul"];
-  function monthHours(name) {
-    let m = 0, days = 0, vac = 0, perm = 0;
-    for (const d of data.days) {
-      const away = data.absent?.[name]?.[d.key], t = data.people[name]?.[d.key];
-      if (!t || !t.length || (away && !COUNTS.includes(away))) continue;
-      m += minutesOf(t);
-      if (away === "amarillo") vac++; else if (away === "azul") perm++; else days++;
-    }
-    return { m, days, vac, perm };
-  }
 
   function renderResult() {
     const d = data.days.find(x => x.key === dayKey);
@@ -665,6 +765,100 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     return html;
   }
 
+  /* ---------- Modos: Con quién trabajo · Ranking de horas · Perfil ---------- */
+  let mode = "crew", rankSort = { key: "minutes", dir: -1 }, stats = null;
+  const hs = m => `${Math.floor(m / 60)} h` + (m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : "");
+  /* Resumen de todos (se calcula una vez por PDF). */
+  const allStats = () => stats || (stats = Object.keys(data.people).map(n => personStats(data, n)));
+  const avgDay = s => s.days ? Math.round(s.workMin / s.days) : 0;
+  const RANK_COLS = [
+    { key: "minutes", label: "Horas", fmt: s => hs(s.minutes), tip: "Horas del mes, incluidas vacaciones y permisos" },
+    { key: "days", label: "Días", tip: "Días trabajados" },
+    { key: "avg", label: "Media/día", val: avgDay, fmt: s => hs(avgDay(s)), tip: "Horas por día trabajado" },
+    { key: "madrugues", label: "Madrugues", tip: "Jornadas que empiezan entre las 2:00 y las 6:55 (art. 26.7)" },
+    { key: "nightMin", label: "Nocturnas", fmt: s => hs(s.nightMin), tip: "Horas entre las 22:00 y las 6:00 (art. 26.1)" },
+    { key: "split", label: "Fraccionadas", tip: "Jornadas en dos periodos (art. 5.3 y 26.6)" },
+    { key: "sundayMin", label: "Domingo", fmt: s => hs(s.sundayMin), tip: "Horas trabajadas en domingo (art. 26.5)" },
+    { key: "meals", label: "Manutención", tip: "Días con ayuda de manutención (art. 26.9)" },
+    { key: "vacperm", label: "Vac./perm.", val: s => s.vac + s.perm, tip: "Días de vacaciones o permiso" },
+  ];
+  const colVal = (c, s) => c.val ? c.val(s) : s[c.key];
+  /* Media de quienes tienen horas este mes (los que están de baja todo el mes no cuentan). */
+  function averages() {
+    const act = allStats().filter(s => s.minutes > 0), out = {};
+    for (const c of RANK_COLS) out[c.key] = act.length ? act.reduce((t, s) => t + colVal(c, s), 0) / act.length : 0;
+    out.count = act.length;
+    return out;
+  }
+  const rankOf = name => {
+    const act = allStats().filter(s => s.minutes > 0).sort((a, b) => b.minutes - a.minutes);
+    return { pos: act.findIndex(s => s.name === name) + 1, of: act.length };
+  };
+
+  function setMode(m) {
+    mode = m;
+    for (const b of document.querySelectorAll("#modes button")) b.classList.toggle("on", b.dataset.mode === m);
+    document.body.classList.remove("mode-crew", "mode-rank", "mode-profile");
+    document.body.classList.add("mode-" + m);
+    $("rankView").hidden = m !== "rank";
+    $("profilePanel").hidden = m !== "profile";
+    if (m === "rank") renderRank();
+    if (m === "profile") renderProfile();
+  }
+
+  function renderRank() {
+    const q = fold($("rankSearch").value.trim());
+    const c = RANK_COLS.find(x => x.key === rankSort.key);
+    const list = allStats().slice().sort((a, b) => (colVal(c, a) - colVal(c, b)) * rankSort.dir || a.name.localeCompare(b.name, "es"));
+    const max = Math.max(1, ...list.map(s => colVal(c, s)));
+    const avg = averages();
+    const fmt = (col, s) => col.fmt ? col.fmt(s) : colVal(col, s);
+    const fmtAvg = col => ["minutes", "nightMin", "sundayMin", "avg"].includes(col.key) ? hs(Math.round(avg[col.key])) : avg[col.key].toFixed(1).replace(".", ",");
+    $("rankInfo").textContent = `${data.title} · media de ${avg.count} personas con horas: ${hs(Math.round(avg.minutes))}`;
+    $("rankTable").innerHTML = `<thead><tr><th class="num">#</th><th>Persona</th>` +
+      RANK_COLS.map(col => `<th class="num"><button type="button" data-sort="${col.key}" title="${esc(col.tip)}"${col.key === rankSort.key ? ` class="on"` : ""}>${col.label}${col.key === rankSort.key ? (rankSort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`).join("") +
+      `</tr><tr class="avg"><td></td><td>Media</td>` + RANK_COLS.map(col => `<td class="num">${fmtAvg(col)}</td>`).join("") + `</tr></thead><tbody>` +
+      list.map((s, i) => (q && !fold(s.name).includes(q)) ? "" :
+        `<tr class="${s.name === person ? "me" : ""}${s.minutes === 0 ? " zero" : ""}"><td class="num muted">${i + 1}</td>` +
+        `<td><button type="button" class="rname" data-name="${esc(s.name)}">${esc(s.name)}</button>` +
+        `<span class="bar"><i style="width:${(colVal(c, s) / max * 100).toFixed(1)}%"></i></span></td>` +
+        RANK_COLS.map(col => `<td class="num${col.key === rankSort.key ? " sorted" : ""}">${fmt(col, s)}</td>`).join("") + `</tr>`).join("") + `</tbody>`;
+  }
+
+  function renderProfile() {
+    const box = $("profilePanel");
+    if (!person) { box.innerHTML = `<h2>Perfil</h2><p class="muted">Elige una persona para ver el resumen de su mes.</p>`; return; }
+    const s = allStats().find(x => x.name === person), avg = averages(), r = rankOf(person);
+    const cmp = (v, a, f) => `<small>media ${f(a)}</small>`;
+    const n1 = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+    const hsr = v => hs(Math.round(v));
+    const tile = (label, value, sub) => `<div class="tile"><span>${label}</span><b>${value}</b>${sub || ""}</div>`;
+    const extra = [s.vac ? `${s.vac} de vacaciones` : "", s.perm ? `${s.perm} de permiso` : "", s.baja ? `${s.baja} de baja` : ""].filter(Boolean).join(" · ");
+    let html = `<div class="phead"><div class="pname"><h2>${esc(person)}</h2>` +
+      (r.pos ? `<span class="hours">Puesto ${r.pos} de ${r.of} en horas</span>` : "") + `</div></div>`;
+    html += `<div class="tiles">` +
+      tile("Horas del mes", hs(s.minutes), `<small>${s.days} días de trabajo${extra ? " · " + extra : ""}</small>` + cmp(0, avg.minutes, hsr)) +
+      tile("Media por día", hs(avgDay(s)), cmp(0, avg.avg, hsr)) +
+      tile("Madrugues", s.madrugues, `<small>empiezan entre 2:00 y 6:55</small>` + cmp(0, avg.madrugues, n1)) +
+      tile("Horas nocturnas", hs(s.nightMin), `<small>entre 22:00 y 6:00</small>` + cmp(0, avg.nightMin, hsr)) +
+      tile("Jornadas fraccionadas", s.split, (s.splitLong ? `<small>${s.splitLong} con más de 5 h de interrupción</small>` : "") + cmp(0, avg.split, n1)) +
+      tile("Horas en domingo", hs(s.sundayMin), `<small>${s.sundays} ${s.sundays === 1 ? "domingo" : "domingos"} · ${s.saturdays} ${s.saturdays === 1 ? "sábado" : "sábados"}</small>` + cmp(0, avg.sundayMin, hsr)) +
+      tile("Manutención", s.meals, `<small>días con la ayuda</small>` + cmp(0, avg.meals, n1)) +
+      tile("Racha más larga", `${s.streak} ${s.streak === 1 ? "día" : "días"}`, `<small>seguidos trabajando</small>`) +
+      tile("Descanso más corto", s.minRest ? hs(s.minRest.minutes) : "—", s.minRest ? `<small>entre turnos, antes del ${+s.minRest.key.slice(8)}</small>` : "") +
+      `</div>`;
+    html += `<table class="days"><thead><tr><th>Día</th><th>Turno</th><th class="num">Horas</th><th>Convenio</th></tr></thead><tbody>` +
+      s.list.map(d => {
+        const dd = data.days.find(x => x.key === d.key), dow = (new Date(dd.year, dd.month - 1, dd.day).getDay() + 6) % 7;
+        const tags = [d.madrugue ? `<i class="tag-m">Madrugue</i>` : "", d.nightMin ? `<i class="tag-n">Nocturnas ${hs(d.nightMin)}</i>` : "",
+          d.split ? `<i class="tag-f">Fraccionada${d.gap > 300 ? " &gt; 5 h" : ""}</i>` : "", d.sundayMin ? `<i class="tag-d">Domingo ${hs(d.sundayMin)}</i>` : "",
+          d.meal ? `<i class="tag-c">Manutención</i>` : ""].join("");
+        return `<tr><td>${WEEKDAYS[dow]} ${dd.day}</td><td>${esc(shiftLabel(d.times))}</td><td class="num">${hs(d.minutes)}</td><td class="tags">${tags}</td></tr>`;
+      }).join("") + `</tbody></table>`;
+    html += `<p class="muted note2">Según el I Convenio colectivo de Azul Handling (BOE-A-2025-16042): madrugue, art. 26.7; nocturnidad, art. 26.1; jornada fraccionada, art. 5.3 y 26.6; domingo, art. 26.5; manutención, art. 26.9. Los conceptos se cuentan solo en días trabajados. Los festivos no se cuentan porque el PDF no los indica.</p>`;
+    box.innerHTML = html;
+  }
+
   $("fileInput").addEventListener("change", e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ""; });
   $("pick").addEventListener("click", () => $("fileInput").click());
   // El PDF se puede soltar en cualquier parte de la página.
@@ -679,12 +873,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   function choosePerson(name) {
     person = name; shiftSel = null;
     renderPeople(); renderCalendar(); renderResult();
+    if (mode === "profile") renderProfile();
+    if (mode === "rank") renderRank();
   }
   $("search").addEventListener("input", renderPeople);
   $("people").addEventListener("click", e => {
     const b = e.target.closest(".person"); if (!b) return;
     choosePerson(b.dataset.name);
-    if (narrow()) $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (narrow()) $(mode === "profile" ? "profilePanel" : "personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("calendar").addEventListener("click", e => {
     const b = e.target.closest(".day"); if (!b) return;
@@ -703,6 +899,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const li = e.target.closest("li.pick"); if (!li) return;
     choosePerson(li.dataset.name);
     $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("modes").addEventListener("click", e => { const b = e.target.closest("button[data-mode]"); if (b) setMode(b.dataset.mode); });
+  $("rankSearch").addEventListener("input", renderRank);
+  $("rankTable").addEventListener("click", e => {
+    const h = e.target.closest("button[data-sort]");
+    if (h) { rankSort = h.dataset.sort === rankSort.key ? { key: h.dataset.sort, dir: -rankSort.dir } : { key: h.dataset.sort, dir: -1 }; renderRank(); return; }
+    const n = e.target.closest(".rname"); if (!n) return;
+    choosePerson(n.dataset.name); setMode("profile"); scrollTo({ top: 0, behavior: "smooth" });
   });
   $("changePerson").addEventListener("click", () => { $("search").focus(); $("search").select(); $("pickPanel").scrollIntoView({ behavior: "smooth" }); });
   render();
