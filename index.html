@@ -107,11 +107,7 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .tag::after{content:" →"}
 .cluster{border-left:4px solid var(--ink);padding-left:12px;margin:0 0 0 2px}
 .othertitle{color:var(--hivis);font-weight:600;font-size:15px;margin:16px 0 0}
-.early{font:500 13px/1.2 Barlow,"Segoe UI",sans-serif;font-style:normal;text-transform:none;color:var(--hivis);margin-left:8px;white-space:nowrap}
-.grp .early{margin-left:2px}
-.note{margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--hivis);background:var(--hivis-soft);border-radius:0 6px 6px 0;font-size:15px}
 .cluster.other{border-left-color:var(--hivis);margin-top:10px}
-.cluster.join{border-left-color:var(--board);margin-top:10px}
 .cluster .ct{font-size:14px;font-weight:600;margin-bottom:4px}
 .cluster.other .ct{color:var(--ink)}
 .mates{margin:0;padding:0;list-style:none}
@@ -121,6 +117,8 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .mates li small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .cluster.other li{background:var(--hivis-soft)}
 .cluster.other li:first-child{border-radius:6px 6px 0 0}.cluster.other li:last-child{border-radius:0 0 6px 6px}
+.starts .sstitle{font-weight:600;font-size:15px;margin:14px 0 6px;color:var(--muted)}
+.cluster.start{border-left-color:var(--muted);margin-top:8px}
 
 details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600}
@@ -182,7 +180,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v1.2 &middot; 09/12/2026 13:53</span></footer>
+<footer><span id="appVersion">v1.2 &middot; 09/12/2026 14:13</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -411,96 +409,55 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const slots = times => { const o = []; for (let i = 0; i < times.length; i += 2) o.push(times.slice(i, i + 2).join("-")); return o; };
   /* Turno que la persona hace ese día: nada si no tiene horas o si su casilla es de un color de ausencia. */
   const worked = (data, name, dayKey) => data.absent?.[name]?.[dayKey] ? null : data.people[name]?.[dayKey] || null;
-  /* Duración de una franja en minutos (las que pasan de medianoche, como 15:50–00:20, cuentan bien). */
-  const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-  const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440 || 1440;
-
-  /* Quien sale antes se une a su grupo. Una persona que está sola (nadie más tiene su mismo
-     turno) se cuenta dentro de un grupo (3 o más personas con el mismo turno) si en una franja
-     entra a la misma hora que el grupo, sale antes que él y sale a las 19:30 o más tarde,
-     y el resto de su turno es idéntico al del grupo. Vale para turnos partidos.
-     Excepciones: los grupos de 15:15–01:15, 17:30–01:15, 18:00–01:15 y 18:00–02:00 no suman a nadie.
-     Si encaja con más de un grupo, no se une a ninguno (no se adivina). Un grupo tiene como
-     mucho 5 personas: si al sumar a quienes salen antes pasaría de 5, no se une ninguno.
-     Devuelve Map nombre -> { times: turno del grupo, part: franja que cambia, end: su hora de salida }. */
-  const EARLY_MIN = 3, EARLY_MAX = 5, EARLY_OUT = "19:30";
-  const EARLY_EXCEPT = ["15:15 01:15", "17:30 01:15", "18:00 01:15", "18:00 02:00"];
-  /* Hora de salida contada desde el inicio del día del turno (las 00:35 de la noche cuentan como 24:35). */
-  const outAt = (a, b) => mins(a) + span(a, b);
-  function earlyJoins(data, dayKey) {
-    const shift = new Map(), byKey = new Map();
-    for (const name of Object.keys(data.people)) {
-      const t = worked(data, name, dayKey);
-      if (!t || t.length % 2) continue;
-      shift.set(name, t);
-      const k = shiftKey(t);
-      if (!byKey.has(k)) byKey.set(k, []);
-      byKey.get(k).push(name);
-    }
-    const found = new Map(); // persona sola -> grupos con los que encaja
-    for (const [key, members] of byKey) {
-      if (members.length < EARLY_MIN || EARLY_EXCEPT.includes(key)) continue;
-      const T = shift.get(members[0]);
-      for (let p = 0; p < T.length / 2; p++) {
-        for (const [name, t] of shift) {
-          if (byKey.get(shiftKey(t)).length !== 1 || t.length !== T.length || t[2 * p] !== T[2 * p]) continue;
-          if (!t.every((x, i) => i === 2 * p + 1 || x === T[i])) continue;
-          const mine = outAt(t[2 * p], t[2 * p + 1]), theirs = outAt(T[2 * p], T[2 * p + 1]);
-          if (mine >= theirs || mine < mins(EARLY_OUT)) continue;
-          if (!found.has(name)) found.set(name, []);
-          found.get(name).push({ times: T, part: p, end: t[2 * p + 1] });
-        }
-      }
-    }
-    const joins = new Map();
-    for (const [name, list] of found) if (list.length === 1) joins.set(name, list[0]);
-    const extra = new Map(); // turno del grupo -> cuántos se le suman
-    for (const j of joins.values()) { const k = shiftKey(j.times); extra.set(k, (extra.get(k) || 0) + 1); }
-    for (const [name, j] of joins) { const k = shiftKey(j.times); if (byKey.get(k).length + extra.get(k) > EARLY_MAX) joins.delete(name); }
-    return joins;
-  }
-  /* Turno con el que cuenta cada persona para agruparla: el suyo, o el de su grupo si sale antes. */
-  function dayShifts(data, dayKey) {
-    const joins = earlyJoins(data, dayKey), out = new Map();
-    for (const name of Object.keys(data.people)) {
-      const t = worked(data, name, dayKey);
-      if (t) out.set(name, { own: t, times: joins.get(name)?.times || t, early: joins.get(name) || null });
-    }
-    return out;
-  }
-
   /* Por cada franja del turno de la persona buscada: quienes tienen exactamente su mismo turno
      completo (same) y quienes comparten esa franja pero tienen otro horario (other).
-     Quien sale antes cuenta con el turno de su grupo (early dice a qué hora sale).
-     Devuelve [{ slot: [ini, fin], same: [{ name, early }], other: [{ name, times, early }] }]. */
+     Devuelve [{ slot: [ini, fin], same: [nombres], other: [{ name, times }] }]. */
   function slotGroups(data, person, dayKey) {
-    const all = dayShifts(data, dayKey), me = all.get(person);
-    if (!me) return null;
-    const myKey = shiftKey(me.times), mySlots = slots(me.times);
-    return mySlots.map((s, i) => {
+    const mine = worked(data, person, dayKey);
+    if (!mine) return null;
+    const myKey = shiftKey(mine);
+    return slots(mine).map((s, i) => {
       const same = [], other = [];
-      for (const [name, x] of all) {
-        if (name === person || !slots(x.times).includes(s)) continue;
-        if (shiftKey(x.times) === myKey) same.push({ name, own: x.own, early: x.early });
-        else other.push({ name, times: x.times, own: x.own, early: x.early });
+      for (const name of Object.keys(data.people)) {
+        const t = worked(data, name, dayKey);
+        if (name === person || !t || !slots(t).includes(s)) continue;
+        if (shiftKey(t) === myKey) same.push(name); else other.push({ name, times: t });
       }
-      same.sort((a, b) => a.name.localeCompare(b.name, "es"));
-      other.sort((a, b) => shiftKey(a.times).localeCompare(shiftKey(b.times)) || !!a.early - !!b.early || shiftKey(a.own).localeCompare(shiftKey(b.own)) || a.name.localeCompare(b.name, "es"));
-      return { slot: me.own.slice(i * 2, i * 2 + 2), same, other, early: me.early };
+      same.sort((a, b) => a.localeCompare(b, "es"));
+      other.sort((a, b) => shiftKey(a.times).localeCompare(shiftKey(b.times)) || a.name.localeCompare(b.name, "es"));
+      return { slot: mine.slice(i * 2, i * 2 + 2), same, other };
+    });
+  }
+  /* Turnos que empiezan a la misma hora: por cada franja de la persona buscada, quienes entran a
+     esa hora pero salen a otra (los de su mismo turno o la misma franja ya salen en los grupos).
+     Devuelve [{ slot: [ini, fin], list: [{ name, times }] }]. */
+  function sameStart(data, person, dayKey) {
+    const mine = worked(data, person, dayKey);
+    if (!mine) return null;
+    return slots(mine).map((s, i) => {
+      const start = mine[i * 2], list = [];
+      for (const name of Object.keys(data.people)) {
+        const t = worked(data, name, dayKey);
+        if (name === person || !t || shiftKey(t) === shiftKey(mine) || slots(t).includes(s)) continue;
+        if (t.some((x, j) => j % 2 === 0 && x === start)) list.push({ name, times: t });
+      }
+      list.sort((a, b) => shiftKey(a.times).localeCompare(shiftKey(b.times)) || a.name.localeCompare(b.name, "es"));
+      return { slot: mine.slice(i * 2, i * 2 + 2), list };
     });
   }
   function shiftsOfDay(data, dayKey) {
     const groups = new Map();
-    for (const [name, x] of dayShifts(data, dayKey)) {
-      const k = shiftKey(x.times);
-      if (!groups.has(k)) groups.set(k, { times: x.times, names: [], early: {} });
+    for (const name of Object.keys(data.people)) {
+      const t = worked(data, name, dayKey);
+      if (!t) continue;
+      const k = shiftKey(t);
+      if (!groups.has(k)) groups.set(k, { times: t, names: [] });
       groups.get(k).names.push(name);
-      if (x.early) groups.get(k).early[name] = x.early;
     }
     return [...groups.values()].sort((a, b) => a.times[0].localeCompare(b.times[0]) || a.times.length - b.times.length || shiftKey(a.times).localeCompare(shiftKey(b.times)));
   }
 
-  window.Horarios = { readPages, parseSchedule, slotGroups, shiftsOfDay, shiftLabel, worked, earlyJoins };
+  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked };
   const PART = ["1ª", "2ª", "3ª", "4ª"];
 
   /* ---------- Interfaz ---------- */
@@ -594,49 +551,51 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       else {
         const groups = slotGroups(data, person, dayKey);
         const split = groups.length > 1;
-        const partName = i => split ? `${PART[i] || i + 1 + "ª"} parte` : "Turno";
-        // Marca de quien sale antes que su grupo.
-        const mark = early => early ? ` <em class="early">sale a las ${esc(early.end)}</em>` : "";
-        const li = m => `<li>${esc(m.name)}${mark(m.early)}</li>`;
-        // Un tramo de línea por cada horario real distinto (la lista viene ordenada).
-        const byOwn = list => {
-          const out = [];
-          for (const m of list) {
-            const last = out[out.length - 1];
-            if (last && shiftKey(last.own) === shiftKey(m.own)) last.list.push(m);
-            else out.push({ own: m.own, list: [m] });
-          }
-          return out;
-        };
-        const seg = (cls, b) => `<div class="cluster ${cls}"><div class="ct">${esc(shiftLabel(b.own))}</div><ul class="mates">` +
-          b.list.map(li).join("") + `</ul></div>`;
-        const myOwn = shiftKey(mine);
         let html = `<div class="shift">${esc(shiftLabel(mine))}</div>`;
-        if (groups[0].early) html += `<p class="note">Va con el grupo de ${esc(shiftLabel(groups[0].early.times))}: entra con ellos y sale antes.</p>`;
         groups.forEach((g, i) => {
+          const tag = split ? `${PART[i] || i + 1 + "ª"} parte` : "Turno";
           const n = g.same.length + g.other.length;
-          // Su grupo: primero quienes tienen su mismo horario; quien sale antes (o el grupo, si quien
-          // sale antes es la persona buscada) va en un tramo de línea aparte, dentro del grupo.
-          const twins = g.same.filter(m => shiftKey(m.own) === myOwn);
-          const rest = g.same.filter(m => shiftKey(m.own) !== myOwn)
-            .sort((a, b) => shiftKey(a.own).localeCompare(shiftKey(b.own)) || a.name.localeCompare(b.name, "es"));
-          html += `<div class="pgroup"><div class="phead2"><span class="tag">${partName(i)}</span> ${esc(shiftLabel(g.slot))}` +
+          html += `<div class="pgroup"><div class="phead2"><span class="tag">${tag}</span> ${esc(shiftLabel(g.slot))}` +
             ` <small class="muted">· ${n === 0 ? "nadie más" : n === 1 ? "1 persona más" : n + " personas más"}</small></div>` +
-            `<div class="cluster own"><ul class="mates"><li class="me">${esc(person)}${mark(g.early)}</li>` +
-            twins.map(li).join("") + `</ul></div>` + byOwn(rest).map(b => seg("own join", b)).join("");
+            `<div class="cluster own"><ul class="mates"><li class="me">${esc(person)}</li>` +
+            g.same.map(nm => `<li>${esc(nm)}</li>`).join("") + `</ul></div>`;
           if (g.other.length) {
-            // Un tramo de línea por cada horario distinto; quien sale antes, en su tramo, junto a su grupo.
-            html += `<div class="othertitle">Comparten esta parte, con otro horario</div>` +
-              byOwn(g.other).map(b => seg("other", b)).join("");
+            // Un tramo de línea por cada horario distinto (vienen ordenados por turno).
+            const byShift = [];
+            for (const m of g.other) {
+              const last = byShift[byShift.length - 1];
+              if (last && last.times.join(" ") === m.times.join(" ")) last.names.push(m.name);
+              else byShift.push({ times: m.times, names: [m.name] });
+            }
+            html += `<div class="othertitle">Comparten esta parte, con otro horario</div>` + byShift.map(b =>
+              `<div class="cluster other"><div class="ct">${esc(shiftLabel(b.times))}</div><ul class="mates">` +
+              b.names.map(nm => `<li>${esc(nm)}</li>`).join("") + `</ul></div>`).join("");
           }
           html += `</div>`;
         });
+        // Desplegable: turnos que empiezan a la misma hora (salen a otra hora). Un tramo por horario.
+        const starts = sameStart(data, person, dayKey);
+        const total = new Set(starts.flatMap(p => p.list.map(m => m.name))).size;
+        html += `<details class="starts"><summary>Turnos que empiezan a la misma hora · ${total === 0 ? "nadie" : total === 1 ? "1 persona" : total + " personas"}</summary>` +
+          starts.map((p, i) => {
+            const byShift = [];
+            for (const m of p.list) {
+              const last = byShift[byShift.length - 1];
+              if (last && shiftKey(last.times) === shiftKey(m.times)) last.names.push(m.name);
+              else byShift.push({ times: m.times, names: [m.name] });
+            }
+            const head = (split ? `${PART[i] || i + 1 + "ª"} parte · ` : "") + `entran a las ${esc(p.slot[0])}`;
+            return `<div class="sstitle">${head}</div>` + (byShift.length ? byShift.map(b =>
+              `<div class="cluster start"><div class="ct">${esc(shiftLabel(b.times))}</div><ul class="mates">` +
+              b.names.map(nm => `<li>${esc(nm)}</li>`).join("") + `</ul></div>`).join("")
+              : `<p class="muted">Nadie más aparte de los que ya salen arriba.</p>`);
+          }).join("") + `</details>`;
         box.innerHTML = html;
       }
     }
     const groups = shiftsOfDay(data, dayKey);
     $("allShifts").innerHTML = groups.map(g =>
-      `<div class="grp${person && g.names.includes(person) ? " mine" : ""}"><div class="gt">${esc(shiftLabel(g.times))} <small>(${g.names.length})</small></div><div class="gn">${g.names.map(n => esc(n) + (g.early[n] ? ` <em class="early">(sale a las ${esc(g.early[n].end)})</em>` : "")).join(" · ")}</div></div>`).join("");
+      `<div class="grp${person && g.names.includes(person) ? " mine" : ""}"><div class="gt">${esc(shiftLabel(g.times))} <small>(${g.names.length})</small></div><div class="gn">${g.names.map(esc).join(" · ")}</div></div>`).join("");
     $("allCount").textContent = `${groups.reduce((s, g) => s + g.names.length, 0)} personas, ${groups.length} turnos distintos`;
   }
 
