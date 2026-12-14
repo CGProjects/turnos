@@ -335,7 +335,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.1 &middot; 14/12/2026 20:54</span></footer>
+<footer><span id="appVersion">v2.2 &middot; 14/12/2026 23:57</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -1255,7 +1255,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const avgMoney = act.length ? act.reduce((t, x) => t + plusMoney(x).total, 0) / act.length : 0;
     const what = data.multi ? `Resumen de ${data.months.length} ${data.months.length === 1 ? "mes" : "meses"}` : "Resumen del mes";
     box.innerHTML = `<details${summaryOpen ? " open" : ""}><summary>${what}${r.pos ? ` · puesto ${r.pos} de ${r.of} en horas` : ""}</summary><div class="stiles">` +
-      tile("Horas", hs(s.minutes), `${s.days} ${s.days === 1 ? "día" : "días"}` + (s.vac ? ` + ${s.vac} vac.` : "") + (s.perm ? ` + ${s.perm} perm.` : "") + " · media " + hsr(avg.minutes)) +
+      tile("Horas", hs(s.minutes), `${s.days} ${s.days === 1 ? "día" : "días"}` + (s.vac ? ` + ${s.vac} vac.` : "") + (s.perm ? ` + ${s.perm} perm.` : "")) +
       `<div class="stile total"><span>Total pluses</span><b>${eur(money.total)}</b><small>media ${eur(avgMoney)} · importes ${PLUS.year}, sin festivos</small></div>` +
       tile("Madrugues", s.madrugues, `<em>${eur(money.madrugue)}</em> · media ` + n1(avg.madrugues)) +
       tile("Nocturnas", hs(s.nightMin), `<em>${eur(money.night)}</em> · media ` + hsr(avg.nightMin)) +
