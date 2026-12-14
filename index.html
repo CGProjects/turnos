@@ -175,6 +175,9 @@ summary{cursor:pointer;font-weight:600}
 button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .stile span{font-size:12.5px;font-weight:600;color:var(--muted)}
 .stile b{font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+.stile small em{font-style:normal;font-weight:700;color:var(--ink)}
+.stile.total{background:var(--soft);border-color:var(--soft-line);color:var(--soft-ink)}
+.stile.total span,.stile.total small{color:var(--soft-ink)}
 .stile small{font-size:12px;color:var(--muted)}
 .pname{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
 .hours{margin:0;color:var(--muted);font-size:15px;font-weight:500}
@@ -332,7 +335,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.0 &middot; 13/12/2026 18:34</span></footer>
+<footer><span id="appVersion">v2.1 &middot; 14/12/2026 20:54</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -768,7 +771,29 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked, personStats, rotationOf, mergeMonths, monthId };
+  /* ---------- Dinero de los pluses ----------
+     Importes del anexo I del convenio («Tabla conceptos artículo 26», 2025, euros brutos). Nocturnidad y
+     domingo van por hora (las fracciones de hora cuentan en proporción); madrugue, manutención y
+     transporte, por día; la jornada fraccionada, por día según la interrupción entre las dos partes
+     (de 1 a 4 h, más de 4 h y hasta 7 h, más de 7 h). No se cuentan festivos (el PDF no los indica) ni los
+     pluses mensuales (turnicidad, jornada irregular, FTP…), que dependen del contrato. */
+  const PLUS = { year: 2025, night: 1.61, sunday: 2.80, madrugue: 6.43, meal: 6.43, transport: 2.83,
+    split: [[240, 11.34], [420, 14.74], [Infinity, 17.02]] };
+  function plusMoney(st) {
+    const r2 = v => Math.round(v * 100) / 100;
+    const m = {
+      madrugue: r2(st.madrugues * PLUS.madrugue),
+      night: r2(st.nightMin / 60 * PLUS.night),
+      split: r2(st.list.filter(r => r.split).reduce((t, r) => t + PLUS.split.find(([max]) => r.gap <= max)[1], 0)),
+      sunday: r2(st.sundayMin / 60 * PLUS.sunday),
+      meal: r2(st.meals * PLUS.meal),
+      transport: r2(st.days * PLUS.transport),
+    };
+    m.total = r2(Object.values(m).reduce((t, v) => t + v, 0));
+    return m;
+  }
+
+  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked, personStats, plusMoney, rotationOf, mergeMonths, monthId };
   const PART = ["1ª", "2ª", "3ª", "4ª"];
 
   /* ---------- Interfaz ---------- */
@@ -1224,14 +1249,20 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const hsr = v => hs(Math.round(v));
     const tile = (label, value, sub, attrs) => `<${attrs ? "button type=\"button\"" : "div"} class="stile"${attrs || ""}><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</${attrs ? "button" : "div"}>`;
     const restDay = s.minRest && data.days.find(d => d.key === s.minRest.key);
+    // Dinero de los pluses, con la media de quienes tienen horas.
+    const eur = v => v.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+    const money = plusMoney(s), act = allStats().filter(x => x.minutes > 0);
+    const avgMoney = act.length ? act.reduce((t, x) => t + plusMoney(x).total, 0) / act.length : 0;
     const what = data.multi ? `Resumen de ${data.months.length} ${data.months.length === 1 ? "mes" : "meses"}` : "Resumen del mes";
     box.innerHTML = `<details${summaryOpen ? " open" : ""}><summary>${what}${r.pos ? ` · puesto ${r.pos} de ${r.of} en horas` : ""}</summary><div class="stiles">` +
       tile("Horas", hs(s.minutes), `${s.days} ${s.days === 1 ? "día" : "días"}` + (s.vac ? ` + ${s.vac} vac.` : "") + (s.perm ? ` + ${s.perm} perm.` : "") + " · media " + hsr(avg.minutes)) +
-      tile("Madrugues", s.madrugues, "media " + n1(avg.madrugues)) +
-      tile("Nocturnas", hs(s.nightMin), "media " + hsr(avg.nightMin)) +
-      tile("Fraccionadas", s.split, (s.splitLong ? `${s.splitLong} con más de 5 h de corte · ` : "") + "media " + n1(avg.split)) +
-      tile("Domingo", hs(s.sundayMin), "media " + hsr(avg.sundayMin)) +
-      tile("Manutención", s.meals, "media " + n1(avg.meals)) +
+      `<div class="stile total"><span>Total pluses</span><b>${eur(money.total)}</b><small>media ${eur(avgMoney)} · importes ${PLUS.year}, sin festivos</small></div>` +
+      tile("Madrugues", s.madrugues, `<em>${eur(money.madrugue)}</em> · media ` + n1(avg.madrugues)) +
+      tile("Nocturnas", hs(s.nightMin), `<em>${eur(money.night)}</em> · media ` + hsr(avg.nightMin)) +
+      tile("Fraccionadas", s.split, `<em>${eur(money.split)}</em> · ` + (s.splitLong ? `${s.splitLong} con más de 5 h de corte · ` : "") + "media " + n1(avg.split)) +
+      tile("Domingo", hs(s.sundayMin), `<em>${eur(money.sunday)}</em> · media ` + hsr(avg.sundayMin)) +
+      tile("Manutención", s.meals, `<em>${eur(money.meal)}</em> · media ` + n1(avg.meals)) +
+      tile("Transporte", `${s.days} ${s.days === 1 ? "día" : "días"}`, `<em>${eur(money.transport)}</em> · días trabajados`) +
       tile("Racha más larga", `${s.streak} ${s.streak === 1 ? "día" : "días"}`, "seguidos trabajando") +
       (restDay ? tile("Descanso más corto", hs(s.minRest.minutes), `antes del ${restDay.day}${data.multi ? " " + MONTH_ABBR[restDay.month - 1] : ""} · ver día`, ` data-day="${s.minRest.key}"`) : "") +
       `</div>${data.multi ? monthTable(person) : ""}</details>`;
