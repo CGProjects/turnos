@@ -95,15 +95,20 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .day.away{border-style:solid;background:repeating-linear-gradient(-45deg,var(--bg) 0 6px,var(--awaycol,#ccc) 6px 9px)}
 .day.away b{color:var(--ink)}
 .day.away>span{color:var(--ink);background:var(--bg);border-radius:3px;padding:0 3px}
-.day.away.amarillo{--awaycol:#f2d84a}.day.away.morado{--awaycol:#a98bc9}.day.away.azul{--awaycol:#7fd2f2}.day.away.verde{--awaycol:#7fcf9f}
-/* Día sindical (naranja en el PDF): se trabaja, así que va con fondo liso y no con rayas */
-.day.sind{background:light-dark(#ffc870,#8a4b00);border:1px solid light-dark(#d98200,#ffa62b)}
-.day.sind:hover{border-color:var(--ink)}
-.day.sind.sel{border-color:var(--board);box-shadow:0 0 0 2px var(--board)}
-.day.sind.sel b,.day.sind.sel>span{color:var(--ink)}
+.day.away.morado{--awaycol:#a98bc9}.day.away.verde{--awaycol:#7fcf9f}
 .day.sel.away{border:3px solid var(--board)}
 .day.sel.away b{color:var(--ink)}
 .day.sel.away>span{background:var(--bg);color:var(--ink)}
+/* Fondo liso con el color del PDF: días sindicales (naranja), vacaciones (amarillo) y permisos (azul).
+   Las rayas quedan solo para las bajas. */
+.day.sind{--solid:light-dark(#ffbf66,#8f4a00);--edge:light-dark(#d98200,#ffa62b)}
+.day.amarillo{--solid:light-dark(#fff08a,#5f5700);--edge:light-dark(#cdb000,#e8d43a)}
+.day.azul{--solid:light-dark(#b9e6f8,#0d5470);--edge:light-dark(#3ba7d0,#55c3ea)}
+.day:is(.sind,.amarillo,.azul){background:var(--solid);border:1px solid var(--edge)}
+.day:is(.sind,.amarillo,.azul):hover{border-color:var(--ink)}
+.day:is(.sind,.amarillo,.azul)>span{background:none;color:var(--ink);padding:0}
+.day:is(.sind,.amarillo,.azul).sel{border:1px solid var(--board);box-shadow:0 0 0 2px var(--board)}
+.day:is(.sind,.amarillo,.azul).sel b,.day:is(.sind,.amarillo,.azul).sel>span{color:var(--ink);background:none}
 
 #dayTitle{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px}
 .shift{background:var(--soft);color:var(--soft-ink);border:1px solid var(--soft-line);border-radius:8px;padding:10px 16px;font:700 clamp(34px,4vw,48px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -353,7 +358,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.5 &middot; 15/12/2026 12:50</span></footer>
+<footer><span id="appVersion">v2.6 &middot; 15/12/2026 12:54</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -1129,7 +1134,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const statsOf = name => allStats().find(s => s.name === name);
   const avgDay = s => s.days ? Math.round(s.workMin / s.days) : 0;
   const RANK_COLS = [
-    { key: "minutes", label: "Horas", fmt: s => hs(s.minutes), tip: "Horas del mes, incluidas vacaciones y permisos" },
+    { key: "workMin", label: "H. efectivas", fmt: s => hs(s.workMin), tip: "Horas de los días trabajados, sin vacaciones ni permisos" },
+    { key: "minutes", label: "H. totales", fmt: s => hs(s.minutes), tip: "Horas efectivas más vacaciones y permisos" },
     { key: "days", label: "Días", tip: "Días trabajados" },
     { key: "avg", label: "Media/día", val: avgDay, fmt: s => hs(avgDay(s)), tip: "Horas por día trabajado" },
     { key: "madrugues", label: "Madrugues", tip: "Jornadas que empiezan entre las 2:00 y las 6:55 (art. 26.7)" },
@@ -1140,12 +1146,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     { key: "vacperm", label: "Vac./perm.", val: s => s.vac + s.perm, tip: "Días de vacaciones o permiso" },
   ];
   const MONTHS_COL = { key: "months", label: "Meses", tip: "Meses con turnos" };
-  /* En «Varios meses», las horas van en dos columnas: efectivas (solo días trabajados) y totales. */
-  const HOURS_COLS = [
-    { key: "workMin", label: "H. efectivas", fmt: s => hs(s.workMin), tip: "Horas de los días trabajados, sin vacaciones ni permisos" },
-    { key: "minutes", label: "H. totales", fmt: s => hs(s.minutes), tip: "Horas efectivas más vacaciones y permisos" },
-  ];
-  const cols = () => data.multi ? [MONTHS_COL, ...HOURS_COLS, ...RANK_COLS.filter(c => c.key !== "minutes")] : RANK_COLS;
+  const cols = () => data.multi ? [MONTHS_COL, ...RANK_COLS] : RANK_COLS;
   const colVal = (c, s) => c.val ? c.val(s) : s[c.key];
   /* Media de quienes tienen horas (los que están de baja todo el periodo no cuentan). */
   function averages(list) {
@@ -1200,7 +1201,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const fmtAvg = (avg, col) => ["minutes", "workMin", "nightMin", "sundayMin", "avg"].includes(col.key) ? hs(Math.round(avg[col.key])) : avg[col.key].toFixed(1).replace(".", ",");
     const avgRow = (label, list) => { const avg = averages(list); return avg.count ? `<tr class="avg"><td></td><td>${label}</td>` + C.map(col => `<td class="num">${fmtAvg(avg, col)}</td>`).join("") + `</tr>` : ""; };
     const all = averages();
-    $("rankInfo").textContent = `${data.title} · media de ${all.count} personas con horas: ${hs(Math.round(all.minutes))}`;
+    $("rankInfo").textContent = `${data.title} · media de ${all.count} personas con horas: ${hs(Math.round(all.workMin))} efectivas, ${hs(Math.round(all.minutes))} totales`;
     const row = (s, i, g) => {
       const own = g && g.perPerson ? `<small class="muted"> · días ${s.rot.days}</small>` : "";
       const ch = own + (s.rot && s.rot.type && s.rot.changes ? `<small class="muted"> · ${s.rot.changes} ${s.rot.changes === 1 ? "día cambiado" : "días cambiados"}</small>` : "");
