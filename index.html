@@ -95,12 +95,12 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 /* Casillas de color del PDF, con fondo liso. «away» = no trabaja: vacaciones (amarillo), permisos (azul),
    bajas (morado o verde), ausencia (rojo) y suspensión (negro). «mark» = trabaja: los de MARKS en app.js. */
 .naranja{--solid:light-dark(#ffbf66,#8f4a00);--edge:light-dark(#d98200,#ffa62b)}
-.day.amarillo{--solid:light-dark(#fff08a,#5f5700);--edge:light-dark(#cdb000,#e8d43a)}
-.day.azul{--solid:light-dark(#b9e6f8,#0d5470);--edge:light-dark(#3ba7d0,#55c3ea)}
-.day.morado{--solid:light-dark(#dccbf2,#52397a);--edge:light-dark(#9a75c9,#b795e0)}
-.day.verde{--solid:light-dark(#bfe8cc,#1d5c39);--edge:light-dark(#4fae74,#66c98d)}
-.day.rojo{--solid:light-dark(#ffb3ab,#86201a);--edge:light-dark(#d8392b,#ff7a6d)}
-.day.negro{--solid:light-dark(#24272d,#000);--edge:light-dark(#24272d,#8b919b)}
+.amarillo{--solid:light-dark(#fff08a,#5f5700);--edge:light-dark(#cdb000,#e8d43a)}
+.azul{--solid:light-dark(#b9e6f8,#0d5470);--edge:light-dark(#3ba7d0,#55c3ea)}
+.morado{--solid:light-dark(#dccbf2,#52397a);--edge:light-dark(#9a75c9,#b795e0)}
+.verde{--solid:light-dark(#bfe8cc,#1d5c39);--edge:light-dark(#4fae74,#66c98d)}
+.rojo{--solid:light-dark(#ffb3ab,#86201a);--edge:light-dark(#d8392b,#ff7a6d)}
+.negro{--solid:light-dark(#24272d,#000);--edge:light-dark(#24272d,#8b919b)}
 .rosa{--solid:light-dark(#ffb5d8,#8a1458);--edge:light-dark(#d81b83,#ff6cb8)}
 .fucsia{--solid:light-dark(#f7baff,#7a1a8a);--edge:light-dark(#c026d3,#ec7bfa)}
 .gris{--solid:light-dark(#dadde2,#4a515c);--edge:light-dark(#858c98,#a4acb8)}
@@ -184,14 +184,21 @@ summary{cursor:pointer;font-weight:600}
 .bar i{display:block;height:100%;background:var(--board);border-radius:2px}
 
 #summary details{margin:0 0 14px;border:0;padding:0}
-#summary summary{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;min-height:48px;padding:9px 16px;border-radius:8px;background:var(--board);color:var(--board-ink);list-style:none;user-select:none}
-#summary summary::-webkit-details-marker{display:none}
-#summary summary:hover{background:color-mix(in srgb,var(--board) 88%,#fff)}
-#summary summary:focus-visible{outline:3px solid var(--hivis);outline-offset:2px}
-#summary summary span{font:600 20px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
-#summary summary small{font-size:14px;font-weight:500;opacity:.9}
-#summary summary::after{content:"";width:10px;height:10px;margin:-5px 3px 0 auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-#summary details[open] summary::after{transform:rotate(225deg);margin-top:5px}
+:is(#summary,#shiftsPanel) summary{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;min-height:48px;padding:9px 16px;border-radius:8px;background:var(--board);color:var(--board-ink);list-style:none;user-select:none}
+:is(#summary,#shiftsPanel) summary::-webkit-details-marker{display:none}
+:is(#summary,#shiftsPanel) summary:hover{background:color-mix(in srgb,var(--board) 88%,#fff)}
+:is(#summary,#shiftsPanel) summary:focus-visible{outline:3px solid var(--hivis);outline-offset:2px}
+:is(#summary,#shiftsPanel) summary span{font:600 20px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+:is(#summary,#shiftsPanel) summary small{font-size:14px;font-weight:500;opacity:.9}
+/* Turnos del día: el botón ocupa todo el ancho del panel; la lista sale debajo al abrirlo. */
+#shiftsPanel{padding:0;overflow:hidden}
+#shiftsPanel details{margin:0;border:0;padding:0}
+#shiftsPanel summary{border-radius:0;background:none;color:var(--ink)}
+#shiftsPanel summary:hover{background:var(--tint)}
+#shiftsPanel summary small{color:var(--muted);font-weight:400;opacity:1}
+#shiftsPanel summary:focus-visible{outline-offset:-4px}
+#shiftsPanel small span{font:inherit}
+#allShifts{padding:6px 12px 12px}
 #summary details[open] summary{margin-bottom:10px}
 .stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
 .stile{border:1px solid var(--line);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:1px;text-align:left;background:none;font:inherit;color:inherit}
@@ -347,9 +354,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       <div id="people"></div>
     </section>
     <section id="shiftsPanel">
-      <h2>Todos los turnos de este día</h2>
-      <p class="muted sub"><span id="allDay"></span> · <span id="allCount"></span></p>
-      <div id="allShifts"></div>
+      <details id="shiftsBox"><summary><span>Todos los turnos de este día</span><small><span id="allDay"></span> · <span id="allCount"></span></small></summary>
+      <div id="allShifts"></div></details>
     </section>
     </div>
     <section id="personPanel">
@@ -363,7 +369,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.8 &middot; 15/12/2026 19:06</span></footer>
+<footer><span id="appVersion">v2.9 &middot; 15/12/2026 21:08</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -426,7 +432,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
 
   /* Motivo de la ausencia según el color de la casilla. */
   const REASON = { amarillo: "Vacaciones", morado: "Baja", verde: "Baja", azul: "Permiso", negro: "Suspensión", rojo: "Ausencia" };
-  const REASON_LONG = { negro: "suspensión de empleo y sueldo" };
+  const REASON_LONG = { negro: "Suspensión de empleo y sueldo" };
   /* Colores de casilla que significan que la persona no asiste ese día. */
   function absenceColor([r, g, b]) {
     if (r > 200 && g > 200 && b < 90) return "amarillo";
@@ -1040,18 +1046,22 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     html += "<div></div>".repeat(lead);
     const away = person ? data.absent?.[person] || {} : {};
     const marks = person ? data.marks?.[person] || {} : {};
-    const seen = new Set();   // colores de MARKS que salen en el mes, para la leyenda
+    const seen = new Set();   // colores que salen en el mes, para la leyenda
+    const kindName = c => MARKS[c]?.name || REASON_LONG[c] || REASON[c];
     for (const d of days) {
-      const mark = marks[d.key];
-      if (mark) seen.add(mark);
+      const mark = marks[d.key], kind = away[d.key] || mark;
+      if (kind) seen.add(kind);
       const t = sched[d.key];
       const cls = ["day", away[d.key] ? "away " + away[d.key] : t ? "work" : "off", mark ? "mark " + mark : "", d.key === dayKey ? "sel" : ""].join(" ");
       const hours = t ? slots(t).map(f => { const [a, b] = f.split("-"); return `<i class="fr"><span>${a}</span><span class="d">–</span><span>${b}</span></i>`; }).join("") : "";
-      // En vacaciones y permisos también se ve el horario de la casilla (son horas que suman en el total).
-      const label = away[d.key] ? REASON[away[d.key]] + (COUNTS.includes(away[d.key]) ? hours : "") : hours || (person ? "libre" : "");
-      html += `<button type="button" class="${cls}" data-day="${d.key}"${mark ? ` title="${MARKS[mark].name}"` : ""}><b>${d.day}</b><span>${label}</span></button>`;
+      // En las casillas de color solo va el horario, si lo tienen; el significado está en la leyenda de abajo.
+      const label = hours || (person && !away[d.key] ? "libre" : "");
+      html += `<button type="button" class="${cls}" data-day="${d.key}"${kind ? ` title="${kindName(kind)}"` : ""}><b>${d.day}</b><span>${label}</span></button>`;
     }
-    if (seen.size) html += `<p class="callegend">${Object.keys(MARKS).filter(k => seen.has(k)).map(k => `<span><i class="${k}"></i>${MARKS[k].name}</span>`).join("")}</p>`;
+    // Leyenda: un nombre por tipo (las bajas pueden ir en dos colores).
+    const legend = new Map();
+    for (const k of [...Object.keys(REASON), ...Object.keys(MARKS)]) if (seen.has(k)) legend.set(kindName(k), (legend.get(kindName(k)) || "") + `<i class="${k}"></i>`);
+    if (legend.size) html += `<p class="callegend">${[...legend].map(([name, dots]) => `<span>${dots}${name}</span>`).join("")}</p>`;
     cal.innerHTML = html;
   }
   /* Cambia al mes anterior o siguiente (en «Varios meses»): se elige su primer día. */
@@ -1084,7 +1094,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       box.innerHTML = `<p class="muted">Elige un turno en «Todos los turnos de este día» para ver quién lo hace, o una persona para ver con quién trabaja.</p>`;
     } else {
       const away = data.absent?.[person]?.[dayKey];
-      if (away) box.innerHTML = `<p class="big">${esc(person)} no trabaja este día: <strong>${REASON_LONG[away] || REASON[away].toLowerCase()}</strong>.</p>`;
+      if (away) box.innerHTML = `<p class="big">${esc(person)} no trabaja este día: <strong>${(REASON_LONG[away] || REASON[away]).toLowerCase()}</strong>.</p>`;
       else if (!worked(data, person, dayKey)) box.innerHTML = `<p class="big">${esc(person)} no tiene turno este día${data.marks?.[person]?.[dayKey] ? `: <strong>${MARKS[data.marks[person][dayKey]].name.toLowerCase()}</strong>` : ""}.</p>`;
       else box.innerHTML = crewHtml(person, true);
     }
@@ -1096,7 +1106,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       return `<button type="button" class="${cls}" data-key="${esc(k)}"><span class="gt">${esc(shiftLabel(g.times))} <small>(${g.names.length})</small></span></button>`;
     }).join("");
     $("allCount").textContent = `${all.reduce((s, g) => s + g.names.length, 0)} personas · ${all.length} turnos distintos`;
-    // La lista baja sola hasta el turno elegido o el de la persona.
+    scrollShifts();
+  }
+  /* La lista de turnos baja sola hasta el turno elegido o el de la persona (al pintarla y al abrirla). */
+  function scrollShifts() {
     const list = $("allShifts"), cur = list.querySelector(".grp.on") || list.querySelector(".grp.mine");
     if (cur) list.scrollTop = cur.offsetTop - list.offsetTop - 8;
   }
@@ -1450,6 +1463,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const b = e.target.closest("[data-day]"); if (!b) return;
     dayKey = b.dataset.day; shiftSel = null; renderSummary(); renderCalendar(); renderResult(); showResult();
   });
+  $("shiftsBox").addEventListener("toggle", scrollShifts);
   $("summary").addEventListener("toggle", e => { summaryOpen = e.target.open; }, true);
   $("changePerson").addEventListener("click", () => choosePerson(null));
   render();
@@ -1467,7 +1481,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261215-190631" && !used) location.reload();
+      if (m && m[1] !== "20261215-210824" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
