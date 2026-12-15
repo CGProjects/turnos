@@ -96,6 +96,11 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .day.away b{color:var(--ink)}
 .day.away>span{color:var(--ink);background:var(--bg);border-radius:3px;padding:0 3px}
 .day.away.amarillo{--awaycol:#f2d84a}.day.away.morado{--awaycol:#a98bc9}.day.away.azul{--awaycol:#7fd2f2}.day.away.verde{--awaycol:#7fcf9f}
+/* Día sindical (naranja en el PDF): se trabaja, así que va con fondo liso y no con rayas */
+.day.sind{background:light-dark(#ffc870,#8a4b00);border:1px solid light-dark(#d98200,#ffa62b)}
+.day.sind:hover{border-color:var(--ink)}
+.day.sind.sel{border-color:var(--board);box-shadow:0 0 0 2px var(--board)}
+.day.sind.sel b,.day.sind.sel>span{color:var(--ink)}
 .day.sel.away{border:3px solid var(--board)}
 .day.sel.away b{color:var(--ink)}
 .day.sel.away>span{background:var(--bg);color:var(--ink)}
@@ -200,10 +205,14 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 
 /* Varios meses: meses cargados y pestañas internas */
 #multiBar{display:flex;flex-direction:column;gap:10px;margin:-4px 0 16px}
-.months{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px;font:600 17px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
-.chip button{border:0;background:none;width:26px;height:26px;border-radius:50%;font-size:13px;color:var(--muted)}
-.chip button:hover{background:var(--tint);color:var(--ink)}
+.pdfs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px 12px;max-width:620px}
+.pdfs ul{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto}
+.pdfs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pdfs li b{display:block;font:600 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+.pdfs li small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pdfs .btn{flex:none}
+.pfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+#subModes .miss{margin-left:4px}#subModes .on .miss{color:inherit}
 .miss{font-size:14px;color:var(--hivis);font-weight:600}
 #clearMonths{margin-left:auto}
 .modes.sub{box-shadow:none;margin:0;gap:8px}
@@ -291,12 +300,13 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   <div class="problems" id="problems" hidden></div>
 
   <div id="multiBar" hidden>
-    <div class="months" id="monthList"></div>
     <nav class="modes sub" id="subModes">
       <button type="button" data-sub="crew" class="on">Calendario</button>
       <button type="button" data-sub="rank">Personas</button>
       <button type="button" data-sub="vac">Vacaciones</button>
+      <button type="button" id="pdfsBtn" aria-expanded="false" aria-controls="monthList">PDFs</button>
     </nav>
+    <div class="pdfs" id="monthList" hidden></div>
   </div>
 
   <section id="vacView" hidden>
@@ -343,7 +353,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.4 &middot; 15/12/2026 12:42</span></footer>
+<footer><span id="appVersion">v2.5 &middot; 15/12/2026 12:50</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -954,13 +964,19 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     }
   }
 
-  /* Meses cargados en «Varios meses», con una ✕ para quitar cada uno, y aviso de los que faltan. */
+  /* PDFs cargados en «Varios meses»: el botón «PDFs» abre y cierra la lista, con «Quitar» en cada uno y
+     el aviso de los meses que faltan. */
+  let pdfsOpen = false;
   function renderMonths() {
     const miss = missingMonths(multi.months);
-    $("monthList").innerHTML = multi.months.map(m =>
-      `<span class="chip" title="${esc(m.fileName)}">${esc(cap(m.label))}<button type="button" data-rm="${m.id}" aria-label="Quitar ${esc(m.label)}">✕</button></span>`).join("") +
-      (miss.length ? `<span class="miss">Falta ${miss.map(id => monthLabel(id)).join(", ")}</span>` : "") +
-      `<button type="button" class="btn ghost small" id="clearMonths">Quitar todos</button>`;
+    $("pdfsBtn").innerHTML = `PDFs (${multi.months.length})` + (miss.length ? ` <span class="miss">falta${miss.length === 1 ? "" : "n"} ${miss.length}</span>` : "");
+    $("pdfsBtn").classList.toggle("on", pdfsOpen);
+    $("pdfsBtn").setAttribute("aria-expanded", pdfsOpen);
+    $("monthList").hidden = !pdfsOpen;
+    $("monthList").innerHTML = `<ul>` + multi.months.map(m =>
+      `<li><span><b>${esc(cap(m.label))}</b><small>${esc(m.fileName)}</small></span><button type="button" class="btn ghost small" data-rm="${m.id}" aria-label="Quitar ${esc(m.label)}">Quitar</button></li>`).join("") + `</ul>` +
+      `<div class="pfoot">` + (miss.length ? `<span class="miss">Falta${miss.length === 1 ? "" : "n"} ${miss.map(id => monthLabel(id)).join(", ")}</span>` : "") +
+      `<button type="button" class="btn ghost small" id="clearMonths">Quitar todos</button></div>`;
   }
 
   function renderPeople() {
@@ -992,13 +1008,15 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const lead = (new Date(first.year, first.month - 1, first.day).getDay() + 6) % 7;
     html += "<div></div>".repeat(lead);
     const away = person ? data.absent?.[person] || {} : {};
+    const union = person ? data.union?.[person] || {} : {};
     for (const d of days) {
+      const sind = union[d.key] && !away[d.key];
       const t = sched[d.key];
-      const cls = ["day", away[d.key] ? "away " + away[d.key] : t ? "work" : "off", d.key === dayKey ? "sel" : ""].join(" ");
+      const cls = ["day", away[d.key] ? "away " + away[d.key] : t ? "work" : "off", sind ? "sind" : "", d.key === dayKey ? "sel" : ""].join(" ");
       const hours = t ? slots(t).map(f => { const [a, b] = f.split("-"); return `<i class="fr"><span>${a}</span><span class="d">–</span><span>${b}</span></i>`; }).join("") : "";
       // En vacaciones y permisos también se ve el horario de la casilla (son horas que suman en el total).
       const label = away[d.key] ? REASON[away[d.key]] + (COUNTS.includes(away[d.key]) ? hours : "") : hours || (person ? "libre" : "");
-      html += `<button type="button" class="${cls}" data-day="${d.key}"><b>${d.day}</b><span>${label}</span></button>`;
+      html += `<button type="button" class="${cls}" data-day="${d.key}"${sind ? ` title="Día sindical"` : ""}><b>${d.day}</b><span>${label}</span></button>`;
     }
     cal.innerHTML = html;
   }
@@ -1122,7 +1140,12 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     { key: "vacperm", label: "Vac./perm.", val: s => s.vac + s.perm, tip: "Días de vacaciones o permiso" },
   ];
   const MONTHS_COL = { key: "months", label: "Meses", tip: "Meses con turnos" };
-  const cols = () => data.multi ? [MONTHS_COL, ...RANK_COLS] : RANK_COLS;
+  /* En «Varios meses», las horas van en dos columnas: efectivas (solo días trabajados) y totales. */
+  const HOURS_COLS = [
+    { key: "workMin", label: "H. efectivas", fmt: s => hs(s.workMin), tip: "Horas de los días trabajados, sin vacaciones ni permisos" },
+    { key: "minutes", label: "H. totales", fmt: s => hs(s.minutes), tip: "Horas efectivas más vacaciones y permisos" },
+  ];
+  const cols = () => data.multi ? [MONTHS_COL, ...HOURS_COLS, ...RANK_COLS.filter(c => c.key !== "minutes")] : RANK_COLS;
   const colVal = (c, s) => c.val ? c.val(s) : s[c.key];
   /* Media de quienes tienen horas (los que están de baja todo el periodo no cuentan). */
   function averages(list) {
@@ -1174,7 +1197,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const sortList = l => l.slice().sort((a, b) => (colVal(c, a) - colVal(c, b)) * rankSort.dir || a.name.localeCompare(b.name, "es"));
     const max = Math.max(1, ...allStats().map(s => colVal(c, s)));
     const fmt = (col, s) => col.fmt ? col.fmt(s) : colVal(col, s);
-    const fmtAvg = (avg, col) => ["minutes", "nightMin", "sundayMin", "avg"].includes(col.key) ? hs(Math.round(avg[col.key])) : avg[col.key].toFixed(1).replace(".", ",");
+    const fmtAvg = (avg, col) => ["minutes", "workMin", "nightMin", "sundayMin", "avg"].includes(col.key) ? hs(Math.round(avg[col.key])) : avg[col.key].toFixed(1).replace(".", ",");
     const avgRow = (label, list) => { const avg = averages(list); return avg.count ? `<tr class="avg"><td></td><td>${label}</td>` + C.map(col => `<td class="num">${fmtAvg(avg, col)}</td>`).join("") + `</tr>` : ""; };
     const all = averages();
     $("rankInfo").textContent = `${data.title} · media de ${all.count} personas con horas: ${hs(Math.round(all.minutes))}`;
@@ -1294,11 +1317,11 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       if (!m.stats.has(name)) m.stats.set(name, orig ? personStats(m.data, orig) : null);
       const s = m.stats.get(name);
       const go = data.monthKeys.includes(m.id) ? ` data-month="${m.id}"` : "";
-      if (!s) return `<tr${go} class="zero"><td>${esc(cap(m.label))}</td><td class="num muted" colspan="8">no sale en este PDF</td></tr>`;
-      return `<tr${go}${m.id === dayKey.slice(0, 7) ? ` class="me"` : ""}><td>${esc(cap(m.label))}</td><td class="num">${hs(s.minutes)}</td><td class="num">${s.days}</td><td class="num">${s.vac + s.perm || ""}</td>` +
+      if (!s) return `<tr${go} class="zero"><td>${esc(cap(m.label))}</td><td class="num muted" colspan="9">no sale en este PDF</td></tr>`;
+      return `<tr${go}${m.id === dayKey.slice(0, 7) ? ` class="me"` : ""}><td>${esc(cap(m.label))}</td><td class="num">${hs(s.workMin)}</td><td class="num">${hs(s.minutes)}</td><td class="num">${s.days}</td><td class="num">${s.vac + s.perm || ""}</td>` +
         `<td class="num">${s.madrugues}</td><td class="num">${hs(s.nightMin)}</td><td class="num">${s.split}</td><td class="num">${hs(s.sundayMin)}</td><td class="num">${s.meals}</td></tr>`;
     }).join("");
-    return `<div class="tablewrap"><table class="days months"><thead><tr><th>Mes</th><th class="num">Horas</th><th class="num">Días</th><th class="num">Vac./perm.</th>` +
+    return `<div class="tablewrap"><table class="days months"><thead><tr><th>Mes</th><th class="num">H. efectivas</th><th class="num">H. totales</th><th class="num">Días</th><th class="num">Vac./perm.</th>` +
       `<th class="num">Madrugues</th><th class="num">Nocturnas</th><th class="num">Fracc.</th><th class="num">Domingo</th><th class="num">Manut.</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   /* Etiquetas del convenio de un día trabajado. */
@@ -1362,11 +1385,13 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     $("personPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("modes").addEventListener("click", e => { const b = e.target.closest("button[data-mode]"); if (b && b.dataset.mode !== top) setTop(b.dataset.mode); });
-  $("subModes").addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) setSub(b.dataset.sub); });
+  $("subModes").addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) { pdfsOpen = false; setSub(b.dataset.sub); } });
+  $("pdfsBtn").addEventListener("click", () => { pdfsOpen = !pdfsOpen; renderMonths(); });
   $("monthList").addEventListener("click", e => {
-    if (e.target.closest("#clearMonths")) { multi.months = []; rebuildMulti(); return; }
+    if (e.target.closest("#clearMonths")) { multi.months = []; pdfsOpen = false; rebuildMulti(); return; }
     const b = e.target.closest("[data-rm]"); if (!b) return;
     multi.months = multi.months.filter(m => m.id !== b.dataset.rm);
+    if (!multi.months.length) pdfsOpen = false;
     rebuildMulti();
   });
   $("rankSearch").addEventListener("input", renderRank);
