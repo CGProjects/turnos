@@ -92,18 +92,28 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .day:hover{border-color:var(--ink)}
 .day.sel{background:var(--board);border-color:var(--board)}
 .day.sel b,.day.sel>span{color:var(--board-ink)}
-/* Casillas de color del PDF, con fondo liso: días sindicales (naranja), vacaciones (amarillo),
-   permisos (azul) y bajas (morado o verde). */
-.day.sind{--solid:light-dark(#ffbf66,#8f4a00);--edge:light-dark(#d98200,#ffa62b)}
+/* Casillas de color del PDF, con fondo liso. «away» = no trabaja: vacaciones (amarillo), permisos (azul),
+   bajas (morado o verde), ausencia (rojo) y suspensión (negro). «mark» = trabaja: los de MARKS en app.js. */
+.naranja{--solid:light-dark(#ffbf66,#8f4a00);--edge:light-dark(#d98200,#ffa62b)}
 .day.amarillo{--solid:light-dark(#fff08a,#5f5700);--edge:light-dark(#cdb000,#e8d43a)}
 .day.azul{--solid:light-dark(#b9e6f8,#0d5470);--edge:light-dark(#3ba7d0,#55c3ea)}
 .day.morado{--solid:light-dark(#dccbf2,#52397a);--edge:light-dark(#9a75c9,#b795e0)}
 .day.verde{--solid:light-dark(#bfe8cc,#1d5c39);--edge:light-dark(#4fae74,#66c98d)}
-.day:is(.sind,.away){background:var(--solid);border:1px solid var(--edge)}
-.day:is(.sind,.away):hover{border-color:var(--ink)}
-.day:is(.sind,.away) b,.day:is(.sind,.away)>span{color:var(--ink)}
-.day:is(.sind,.away).sel{border:1px solid var(--board);box-shadow:0 0 0 2px var(--board)}
-.day:is(.sind,.away).sel b,.day:is(.sind,.away).sel>span{color:var(--ink)}
+.day.rojo{--solid:light-dark(#ffb3ab,#86201a);--edge:light-dark(#d8392b,#ff7a6d)}
+.day.negro{--solid:light-dark(#24272d,#000);--edge:light-dark(#24272d,#8b919b)}
+.rosa{--solid:light-dark(#ffb5d8,#8a1458);--edge:light-dark(#d81b83,#ff6cb8)}
+.fucsia{--solid:light-dark(#f7baff,#7a1a8a);--edge:light-dark(#c026d3,#ec7bfa)}
+.gris{--solid:light-dark(#dadde2,#4a515c);--edge:light-dark(#858c98,#a4acb8)}
+.marron{--solid:light-dark(#dfc3b4,#5b3324);--edge:light-dark(#7d4530,#c58e76)}
+.callegend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:13px;color:var(--ink)}
+.callegend span{display:inline-flex;align-items:center;gap:6px}
+.callegend i{width:14px;height:14px;border-radius:3px;background:var(--solid);border:1px solid var(--edge)}
+.day:is(.mark,.away){background:var(--solid);border:1px solid var(--edge)}
+.day:is(.mark,.away):hover{border-color:var(--ink)}
+.day:is(.mark,.away) b,.day:is(.mark,.away)>span{color:var(--ink)}
+.day:is(.mark,.away).sel{border:1px solid var(--board);box-shadow:0 0 0 2px var(--board)}
+.day:is(.mark,.away).sel b,.day:is(.mark,.away).sel>span{color:var(--ink)}
+.day.negro.negro b,.day.negro.negro>span{color:#fff}
 
 #dayTitle{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px}
 .shift{background:var(--soft);color:var(--soft-ink);border:1px solid var(--soft-line);border-radius:8px;padding:10px 16px;font:700 clamp(34px,4vw,48px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -241,7 +251,7 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .vac .vc{width:17px;min-width:17px;height:24px}
 .vac .we{background:var(--tint)}
 .vac .m1{border-left:2px solid color-mix(in srgb,var(--ink) 45%,transparent)}
-.vac .vc.amarillo,.vc.amarillo{background:#f2d84a}.vac .vc.azul,.vc.azul{background:#7fd2f2}.vac .vc.morado,.vc.morado,.vac .vc.verde{background:#a98bc9}
+.vac .vc.amarillo,.vc.amarillo{background:#f2d84a}.vac .vc.azul,.vc.azul{background:#7fd2f2}.vac .vc.morado,.vc.morado,.vac .vc.verde{background:#a98bc9}.vac .vc.rojo,.vc.rojo{background:#e5544a}.vac .vc.negro,.vc.negro{background:light-dark(#22252b,#8b919b)}
 .vac .vcount th{padding:3px 0;font-weight:700}
 .vac .vcount .vname{font-size:13px;color:var(--ink)}
 .vac .vcount span{display:block;margin:0 1px;border-radius:3px;font-size:10px;line-height:18px;background:color-mix(in srgb,#f2d84a calc(var(--a) * 100%),transparent)}
@@ -312,7 +322,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   <section id="vacView" hidden>
     <div class="rhead"><h2>Vacaciones</h2><div class="rtools">
       <label class="chk"><input type="checkbox" id="vacOnly" checked> Solo quien tiene vacaciones</label>
-      <label class="chk"><input type="checkbox" id="vacAll"> Ver también permisos y bajas</label>
+      <label class="chk"><input type="checkbox" id="vacAll"> Ver también permisos, bajas y ausencias</label>
       <select id="vacSort" aria-label="Ordenar"><option value="name">Por nombre</option><option value="first">Por fecha</option><option value="days">Por días</option></select>
       <input type="search" id="vacSearch" placeholder="Buscar persona" autocomplete="off">
     </div></div>
@@ -353,7 +363,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.7 &middot; 15/12/2026 12:58</span></footer>
+<footer><span id="appVersion">v2.8 &middot; 15/12/2026 19:06</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -415,18 +425,36 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   const TIME = /\b([01]\d|2[0-3]):([0-5]\d)\b/g;
 
   /* Motivo de la ausencia según el color de la casilla. */
-  const REASON = { amarillo: "Vacaciones", morado: "Baja", verde: "Baja", azul: "Permiso" };
+  const REASON = { amarillo: "Vacaciones", morado: "Baja", verde: "Baja", azul: "Permiso", negro: "Suspensión", rojo: "Ausencia" };
+  const REASON_LONG = { negro: "suspensión de empleo y sueldo" };
   /* Colores de casilla que significan que la persona no asiste ese día. */
   function absenceColor([r, g, b]) {
     if (r > 200 && g > 200 && b < 90) return "amarillo";
     if (r >= 70 && r <= 180 && g < 100 && b > 120 && b - r > 25) return "morado";
     if (r < 80 && g > 120 && b > 200) return "azul";
     if (r < 100 && g > 120 && b < 140) return "verde";
+    if (r < 40 && g < 40 && b < 40) return "negro";
+    if (r > 220 && g < 60 && b < 60) return "rojo";
     return null;
   }
 
-  /* Naranja = horas sindicales: es un día trabajado como otro cualquiera; solo se cuentan los días. */
-  const isUnion = ([r, g, b]) => r > 220 && g >= 90 && g <= 200 && b < 90;
+  /* Colores de los días que se trabajan como otro cualquiera: solo se marcan y se cuentan.
+     «name»: en el calendario y el día; «tile» y «sub»: ficha del resumen. */
+  const MARKS = {
+    naranja: { name: "Día sindical", tile: "Días sindicales", sub: "cuentan como efectivas" },
+    rosa: { name: "Formación", tile: "Formación", sub: "cuentan como efectivas" },
+    fucsia: { name: "Sustituye a jefe de servicio", tile: "Sustituye a jefe de servicio", sub: "cuentan como efectivas" },
+    gris: { name: "Cambio de turno", tile: "Cambios de turno", sub: "trabajados o librados" },
+    marron: { name: "Llegada tarde", tile: "Llegadas tarde", sub: "cuenta el turno entero" },
+  };
+  function markColor([r, g, b]) {
+    if (r > 220 && g >= 90 && g <= 200 && b < 90) return "naranja";
+    if (r > 220 && g < 60 && b >= 100 && b <= 200) return "rosa";
+    if (r > 220 && g < 60 && b > 200) return "fucsia";
+    if (r >= 130 && r <= 200 && Math.abs(r - g) < 12 && Math.abs(g - b) < 12) return "gris";
+    if (r >= 70 && r <= 140 && g < 70 && b < 70) return "marron";
+    return null;
+  }
 
   /* ---------- Lectura del PDF ---------- */
   /* Rectángulos rellenos de la página (fondos de casilla), en coordenadas de pantalla (y hacia abajo). */
@@ -493,7 +521,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const days = new Map();   // key "YYYY-MM-DD" -> {day, month, year}
     const people = new Map(); // name -> Map(dayKey -> [times])
     const absent = new Map(); // name -> Map(dayKey -> color)
-    const union = new Map();  // name -> Map(dayKey -> true): días sindicales (naranja)
+    const marks = new Map();  // name -> Map(dayKey -> color de MARKS)
     const problems = [];
 
     pages.forEach(({ items, fills }) => {
@@ -542,15 +570,17 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
         tokens.forEach((t, k) => row.cells.get(col.key).push({ t, y: it.y + k * 0.01 }));
       }
 
-      // Casillas pintadas de amarillo, morado, azul o verde: ese día no asiste. De naranja: día sindical.
+      // Casillas pintadas de un color de ausencia (ese día no asiste) o de uno de MARKS (día trabajado).
+      // Los rectángulos muy finos son las líneas de la tabla (negras), no fondos.
       for (const f of fills) {
-        const color = absenceColor(f.color), target = color ? absent : isUnion(f.color) ? union : null;
-        if (!target || f.y1 - f.y0 > rowPitch * 1.5) continue;
+        const away = absenceColor(f.color), color = away || markColor(f.color), target = away ? absent : marks;
+        if (!color || f.y1 - f.y0 > rowPitch * 1.5 || f.y1 - f.y0 < 5 || f.x1 - f.x0 < 8) continue;
         for (const r of rows) {
           if (r.y < f.y0 || r.y > f.y1) continue;
           for (const c of cols) if (c.cx > f.x0 && c.cx < f.x1) {
             if (!target.has(r.name)) target.set(r.name, new Map());
-            target.get(r.name).set(c.key, color || true);
+            target.get(r.name).set(c.key, color);
+            (away ? marks : absent).get(r.name)?.delete(c.key);   // manda el último color pintado
           }
         }
       }
@@ -568,13 +598,13 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
 
     if (!days.size || !people.size) throw new Error("No se ha encontrado la tabla de horarios en el PDF.");
     const sortedDays = [...days.values()].sort((a, b) => a.key.localeCompare(b.key));
-    const peopleObj = {}, absentObj = {}, unionObj = {};
+    const peopleObj = {}, absentObj = {}, marksObj = {};
     for (const name of [...people.keys()].sort((a, b) => a.localeCompare(b, "es"))) {
       peopleObj[name] = Object.fromEntries(people.get(name));
       absentObj[name] = Object.fromEntries(absent.get(name) || []);
-      unionObj[name] = Object.fromEntries(union.get(name) || []);
+      marksObj[name] = Object.fromEntries(marks.get(name) || []);
     }
-    return { year, month, title: title || "Horario", issued, days: sortedDays, people: peopleObj, absent: absentObj, union: unionObj, problems };
+    return { year, month, title: title || "Horario", issued, days: sortedDays, people: peopleObj, absent: absentObj, marks: marksObj, problems };
   }
 
   /* ---------- Turnos ---------- */
@@ -664,22 +694,23 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   /* Resumen del mes de una persona. Los conceptos del convenio solo se cuentan en días trabajados
      (no en vacaciones ni permisos). Devuelve también el detalle de cada día trabajado. */
   function personStats(data, name) {
-    const st = { name, minutes: 0, workMin: 0, days: 0, vac: 0, perm: 0, baja: 0, union: 0, madrugues: 0, nightMin: 0,
+    const st = { name, minutes: 0, workMin: 0, days: 0, vac: 0, perm: 0, baja: 0, susp: 0, falta: 0, marks: {}, madrugues: 0, nightMin: 0,
       split: 0, splitLong: 0, sundayMin: 0, sundays: 0, saturdays: 0, meals: 0, streak: 0, minRest: null, list: [] };
     let run = 0, lastIdx = -2, prevEnd = null;
     data.days.forEach(d => {
       // Número de día de calendario (así la racha y el descanso no unen meses que faltan entre medias).
       const idx = Math.round(Date.UTC(d.year, d.month - 1, d.day) / 86400000);
       const away = data.absent?.[name]?.[d.key], t = data.people[name]?.[d.key];
-      if (away && !COUNTS.includes(away)) { st.baja++; return; }
-      if (!away && data.union?.[name]?.[d.key]) st.union++;
+      if (away && !COUNTS.includes(away)) { away === "negro" ? st.susp++ : away === "rojo" ? st.falta++ : st.baja++; return; }
+      const mark = data.marks?.[name]?.[d.key];
+      if (mark) st.marks[mark] = (st.marks[mark] || 0) + 1;
       if (!t || t.length < 2) return;
       const total = minutesOf(t);
       st.minutes += total;
       if (away) { away === "amarillo" ? st.vac++ : st.perm++; return; }
       st.days++; st.workMin += total;
       const sl = absSlots(t), dow = new Date(d.year, d.month - 1, d.day).getDay();
-      const row = { key: d.key, times: t, minutes: total, madrugue: false, nightMin: 0, split: sl.length > 1, gap: 0, sundayMin: 0, meal: false };
+      const row = { key: d.key, times: t, mark, minutes: total, madrugue: false, nightMin: 0, split: sl.length > 1, gap: 0, sundayMin: 0, meal: false };
       row.madrugue = sl[0][0] >= MADRUGUE[0] && sl[0][0] <= MADRUGUE[1];
       for (const [s, e] of sl) {
         for (const [a, b] of NIGHT) row.nightMin += overlap(s, e, a, b);
@@ -758,14 +789,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const owner = new Map();
     for (const m of months) for (const d of m.data.days) owner.set(d.key, m);
     const days = [...owner.keys()].sort().map(k => owner.get(k).data.days.find(d => d.key === k));
-    const people = {}, absent = {}, union = {};
+    const people = {}, absent = {}, marks = {};
     for (const m of months) {
       for (const [orig, sched] of Object.entries(m.data.people)) {
         const name = normName(orig);
-        people[name] = people[name] || {}; absent[name] = absent[name] || {}; union[name] = union[name] || {};
+        people[name] = people[name] || {}; absent[name] = absent[name] || {}; marks[name] = marks[name] || {};
         for (const [k, t] of Object.entries(sched)) if (owner.get(k) === m) people[name][k] = t;
         for (const [k, c] of Object.entries(m.data.absent[orig] || {})) if (owner.get(k) === m) absent[name][k] = c;
-        for (const k of Object.keys(m.data.union[orig] || {})) if (owner.get(k) === m) union[name][k] = true;
+        for (const [k, c] of Object.entries(m.data.marks[orig] || {})) if (owner.get(k) === m) marks[name][k] = c;
       }
     }
     const names = Object.keys(people).sort((a, b) => a.localeCompare(b, "es"));
@@ -777,7 +808,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
         ? `${cap(first.short.slice(0, 3))} – ${last.short}` : `${cap(first.short)} – ${last.short}`,
       people: Object.fromEntries(names.map(n => [n, people[n]])),
       absent: Object.fromEntries(names.map(n => [n, absent[n]])),
-      union: Object.fromEntries(names.map(n => [n, union[n]])),
+      marks: Object.fromEntries(names.map(n => [n, marks[n]])),
       problems: months.flatMap(m => m.data.problems.map(p => `${cap(m.label)}: ${p}`)),
     };
   }
@@ -1008,16 +1039,19 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const lead = (new Date(first.year, first.month - 1, first.day).getDay() + 6) % 7;
     html += "<div></div>".repeat(lead);
     const away = person ? data.absent?.[person] || {} : {};
-    const union = person ? data.union?.[person] || {} : {};
+    const marks = person ? data.marks?.[person] || {} : {};
+    const seen = new Set();   // colores de MARKS que salen en el mes, para la leyenda
     for (const d of days) {
-      const sind = union[d.key] && !away[d.key];
+      const mark = marks[d.key];
+      if (mark) seen.add(mark);
       const t = sched[d.key];
-      const cls = ["day", away[d.key] ? "away " + away[d.key] : t ? "work" : "off", sind ? "sind" : "", d.key === dayKey ? "sel" : ""].join(" ");
+      const cls = ["day", away[d.key] ? "away " + away[d.key] : t ? "work" : "off", mark ? "mark " + mark : "", d.key === dayKey ? "sel" : ""].join(" ");
       const hours = t ? slots(t).map(f => { const [a, b] = f.split("-"); return `<i class="fr"><span>${a}</span><span class="d">–</span><span>${b}</span></i>`; }).join("") : "";
       // En vacaciones y permisos también se ve el horario de la casilla (son horas que suman en el total).
       const label = away[d.key] ? REASON[away[d.key]] + (COUNTS.includes(away[d.key]) ? hours : "") : hours || (person ? "libre" : "");
-      html += `<button type="button" class="${cls}" data-day="${d.key}"${sind ? ` title="Día sindical"` : ""}><b>${d.day}</b><span>${label}</span></button>`;
+      html += `<button type="button" class="${cls}" data-day="${d.key}"${mark ? ` title="${MARKS[mark].name}"` : ""}><b>${d.day}</b><span>${label}</span></button>`;
     }
+    if (seen.size) html += `<p class="callegend">${Object.keys(MARKS).filter(k => seen.has(k)).map(k => `<span><i class="${k}"></i>${MARKS[k].name}</span>`).join("")}</p>`;
     cal.innerHTML = html;
   }
   /* Cambia al mes anterior o siguiente (en «Varios meses»): se elige su primer día. */
@@ -1050,8 +1084,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       box.innerHTML = `<p class="muted">Elige un turno en «Todos los turnos de este día» para ver quién lo hace, o una persona para ver con quién trabaja.</p>`;
     } else {
       const away = data.absent?.[person]?.[dayKey];
-      if (away) box.innerHTML = `<p class="big">${esc(person)} no trabaja este día: <strong>${REASON[away].toLowerCase()}</strong>.</p>`;
-      else if (!worked(data, person, dayKey)) box.innerHTML = `<p class="big">${esc(person)} no tiene turno este día.</p>`;
+      if (away) box.innerHTML = `<p class="big">${esc(person)} no trabaja este día: <strong>${REASON_LONG[away] || REASON[away].toLowerCase()}</strong>.</p>`;
+      else if (!worked(data, person, dayKey)) box.innerHTML = `<p class="big">${esc(person)} no tiene turno este día${data.marks?.[person]?.[dayKey] ? `: <strong>${MARKS[data.marks[person][dayKey]].name.toLowerCase()}</strong>` : ""}.</p>`;
       else box.innerHTML = crewHtml(person, true);
     }
     // Todos los turnos de este día (panel bajo «Persona»): cada turno se puede pulsar.
@@ -1093,7 +1127,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       return byShift.map(b => `<div class="cluster ${cls}"><div class="ct">${label(b.times, slot)}</div><ul class="mates">` +
         b.names.map(li).join("") + `</ul></div>`).join("");
     };
-    let html = `<div class="shift">${esc(shiftLabel(t))}<span class="dur">${[hm(minutesOf(t)), ...dayTags(dayRow(rep, dayKey))].join(" · ")}</span></div>`;
+    let html = `<div class="shift">${esc(shiftLabel(t))}<span class="dur">${[hm(minutesOf(t)), ...dayTags(dayRow(rep, dayKey), highlight)].join(" · ")}</span></div>`;
     groups.forEach((g, i) => {
       const tag = split ? `${PART[i] || i + 1 + "ª"} parte` : "Turno";
       const crew = highlight ? g.same : [rep, ...g.same].sort((a, b) => a.localeCompare(b, "es"));
@@ -1233,7 +1267,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     return out.map(p => p.from === p.to ? `${p.from.day} ${MONTH_ABBR[p.from.month - 1]}`
       : `${p.from.day}${p.from.month !== p.to.month ? " " + MONTH_ABBR[p.from.month - 1] : ""}–${p.to.day} ${MONTH_ABBR[p.to.month - 1]}`).join(" · ");
   }
-  const VAC_KINDS = { amarillo: "Vacaciones", azul: "Permiso", morado: "Baja", verde: "Baja" };
+
   function renderVac() {
     const q = fold($("vacSearch").value.trim());
     const onlyWith = $("vacOnly").checked, showAll = $("vacAll").checked, sort = $("vacSort").value;
@@ -1247,7 +1281,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     rows.sort((a, b) => (sort === "days" ? b.n - a.n : sort === "first" ? a.first.localeCompare(b.first) : 0) || a.name.localeCompare(b.name, "es"));
     const withVac = all.filter(r => r.n);
     $("vacInfo").textContent = `${data.title} · ${withVac.length} ${withVac.length === 1 ? "persona" : "personas"} con vacaciones · ${withVac.reduce((t, r) => t + r.n, 0)} días en total`;
-    $("vacLegend").innerHTML = `<i class="vc amarillo"></i> Vacaciones` + (showAll ? ` <i class="vc azul"></i> Permiso <i class="vc morado"></i> Baja` : "");
+    $("vacLegend").innerHTML = `<i class="vc amarillo"></i> Vacaciones` + (showAll ? ` <i class="vc azul"></i> Permiso <i class="vc morado"></i> Baja <i class="vc rojo"></i> Ausencia <i class="vc negro"></i> Suspensión` : "");
     // Cabecera: meses y días (fines de semana sombreados; raya al empezar cada mes).
     const months = [];
     for (const d of days) {
@@ -1266,7 +1300,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       html += `<tr data-name="${esc(r.name)}"><td class="vname"><button type="button" class="rname">${esc(r.name)}</button>${r.periods ? `<small>${r.periods}</small>` : ""}</td><td class="num vtot">${r.n || ""}</td>` +
         days.map(d => {
           const c = r.ab[d.key], on = c && (c === "amarillo" || showAll);
-          return `<td class="vc${on ? " " + c : ""}${dcls(d)}"${on ? ` title="${d.day} ${MONTH_ABBR[d.month - 1]}: ${VAC_KINDS[c]}"` : ""}></td>`;
+          return `<td class="vc${on ? " " + c : ""}${dcls(d)}"${on ? ` title="${d.day} ${MONTH_ABBR[d.month - 1]}: ${REASON[c]}"` : ""}></td>`;
         }).join("") + `</tr>`;
     }
     if (!rows.length) html += `<tr><td class="vname muted" colspan="${days.length + 2}">${q ? `Nadie coincide con «${esc($("vacSearch").value)}».` : "Nadie tiene vacaciones en estos meses."}</td></tr>`;
@@ -1299,7 +1333,9 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       tile("Domingo", hs(s.sundayMin), `<em>${eur(money.sunday)}</em> · media ` + hsr(avg.sundayMin)) +
       tile("Manutención", s.meals, `<em>${eur(money.meal)}</em> · media ` + n1(avg.meals)) +
       tile("Transporte", `${s.days} ${s.days === 1 ? "día" : "días"}`, `<em>${eur(money.transport)}</em> · días trabajados`) +
-      (s.union ? tile("Días sindicales", s.union, periods(data.days.filter(d => data.union[person][d.key])) + " · cuentan como efectivas") : "") +
+      Object.entries(MARKS).map(([k, m]) => s.marks[k] ? tile(m.tile, s.marks[k], periods(data.days.filter(d => data.marks[person][d.key] === k)) + " · " + m.sub) : "").join("") +
+      [["rojo", "Ausencias", s.falta], ["negro", "Suspensión de empleo y sueldo", s.susp]].map(([k, label, n]) =>
+        n ? tile(label, n, periods(data.days.filter(d => data.absent[person][d.key] === k)) + " · no suman horas") : "").join("") +
       tile("Racha más larga", `${s.streak} ${s.streak === 1 ? "día" : "días"}`, "seguidos trabajando") +
       (restDay ? tile("Descanso más corto", hs(s.minRest.minutes), `antes del ${restDay.day}${data.multi ? " " + MONTH_ABBR[restDay.month - 1] : ""} · ver día`, ` data-day="${s.minRest.key}"`) : "") +
       `</div>${data.multi ? monthTable(person) : ""}</details>`;
@@ -1320,8 +1356,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     return `<div class="tablewrap"><table class="days months"><thead><tr><th>Mes</th><th class="num">H. efectivas</th><th class="num">H. totales</th><th class="num">Días</th><th class="num">Vac./perm.</th>` +
       `<th class="num">Madrugues</th><th class="num">Nocturnas</th><th class="num">Fracc.</th><th class="num">Domingo</th><th class="num">Manut.</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
-  /* Etiquetas del convenio de un día trabajado. */
-  const dayTags = row => !row ? [] : [row.madrugue ? "Madrugue" : "", row.nightMin ? `Nocturnas ${hs(row.nightMin)}` : "",
+  /* Etiquetas de un día trabajado: las del convenio y, si es la persona buscada, el significado del color. */
+  const dayTags = (row, withMark) => !row ? [] : [withMark && row.mark ? MARKS[row.mark].name : "", row.madrugue ? "Madrugue" : "", row.nightMin ? `Nocturnas ${hs(row.nightMin)}` : "",
     row.split ? `Fraccionada${row.gap > 300 ? " (más de 5 h de corte)" : ""}` : "", row.sundayMin ? `Domingo ${hs(row.sundayMin)}` : "",
     row.meal ? "Manutención" : ""].filter(Boolean);
   const dayRow = (name, key) => statsOf(name).list.find(r => r.key === key);
@@ -1431,7 +1467,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261215-125829" && !used) location.reload();
+      if (m && m[1] !== "20261215-190631" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
