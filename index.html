@@ -92,23 +92,18 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .day:hover{border-color:var(--ink)}
 .day.sel{background:var(--board);border-color:var(--board)}
 .day.sel b,.day.sel>span{color:var(--board-ink)}
-.day.away{border-style:solid;background:repeating-linear-gradient(-45deg,var(--bg) 0 6px,var(--awaycol,#ccc) 6px 9px)}
-.day.away b{color:var(--ink)}
-.day.away>span{color:var(--ink);background:var(--bg);border-radius:3px;padding:0 3px}
-.day.away.morado{--awaycol:#a98bc9}.day.away.verde{--awaycol:#7fcf9f}
-.day.sel.away{border:3px solid var(--board)}
-.day.sel.away b{color:var(--ink)}
-.day.sel.away>span{background:var(--bg);color:var(--ink)}
-/* Fondo liso con el color del PDF: días sindicales (naranja), vacaciones (amarillo) y permisos (azul).
-   Las rayas quedan solo para las bajas. */
+/* Casillas de color del PDF, con fondo liso: días sindicales (naranja), vacaciones (amarillo),
+   permisos (azul) y bajas (morado o verde). */
 .day.sind{--solid:light-dark(#ffbf66,#8f4a00);--edge:light-dark(#d98200,#ffa62b)}
 .day.amarillo{--solid:light-dark(#fff08a,#5f5700);--edge:light-dark(#cdb000,#e8d43a)}
 .day.azul{--solid:light-dark(#b9e6f8,#0d5470);--edge:light-dark(#3ba7d0,#55c3ea)}
-.day:is(.sind,.amarillo,.azul){background:var(--solid);border:1px solid var(--edge)}
-.day:is(.sind,.amarillo,.azul):hover{border-color:var(--ink)}
-.day:is(.sind,.amarillo,.azul)>span{background:none;color:var(--ink);padding:0}
-.day:is(.sind,.amarillo,.azul).sel{border:1px solid var(--board);box-shadow:0 0 0 2px var(--board)}
-.day:is(.sind,.amarillo,.azul).sel b,.day:is(.sind,.amarillo,.azul).sel>span{color:var(--ink);background:none}
+.day.morado{--solid:light-dark(#dccbf2,#52397a);--edge:light-dark(#9a75c9,#b795e0)}
+.day.verde{--solid:light-dark(#bfe8cc,#1d5c39);--edge:light-dark(#4fae74,#66c98d)}
+.day:is(.sind,.away){background:var(--solid);border:1px solid var(--edge)}
+.day:is(.sind,.away):hover{border-color:var(--ink)}
+.day:is(.sind,.away) b,.day:is(.sind,.away)>span{color:var(--ink)}
+.day:is(.sind,.away).sel{border:1px solid var(--board);box-shadow:0 0 0 2px var(--board)}
+.day:is(.sind,.away).sel b,.day:is(.sind,.away).sel>span{color:var(--ink)}
 
 #dayTitle{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px}
 .shift{background:var(--soft);color:var(--soft-ink);border:1px solid var(--soft-line);border-radius:8px;padding:10px 16px;font:700 clamp(34px,4vw,48px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -358,7 +353,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.6 &middot; 15/12/2026 12:54</span></footer>
+<footer><span id="appVersion">v2.7 &middot; 15/12/2026 12:58</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -1428,6 +1423,17 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
 <script>
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // Al volver a la app (en el móvil suele seguir abierta en segundo plano), si hay una versión nueva
+  // se recarga sola; nunca si ya se ha cargado algún PDF, para no perderlo.
+  let used = false;
+  for (const ev of ["change", "drop"]) document.addEventListener(ev, () => { used = true; }, true);
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || used) return;
+    try {
+      const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
+      if (m && m[1] !== "20261215-125829" && !used) location.reload();
+    } catch { /* sin conexión */ }
+  });
 }
 </script></body>
 </html>
