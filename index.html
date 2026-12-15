@@ -169,7 +169,15 @@ summary{cursor:pointer;font-weight:600}
 .bar i{display:block;height:100%;background:var(--board);border-radius:2px}
 
 #summary details{margin:0 0 14px;border:0;padding:0}
-#summary summary{font-size:15px;color:var(--muted);margin-bottom:8px}
+#summary summary{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;min-height:48px;padding:9px 16px;border-radius:8px;background:var(--board);color:var(--board-ink);list-style:none;user-select:none}
+#summary summary::-webkit-details-marker{display:none}
+#summary summary:hover{background:color-mix(in srgb,var(--board) 88%,#fff)}
+#summary summary:focus-visible{outline:3px solid var(--hivis);outline-offset:2px}
+#summary summary span{font:600 20px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+#summary summary small{font-size:14px;font-weight:500;opacity:.9}
+#summary summary::after{content:"";width:10px;height:10px;margin:-5px 3px 0 auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+#summary details[open] summary::after{transform:rotate(225deg);margin-top:5px}
+#summary details[open] summary{margin-bottom:10px}
 .stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
 .stile{border:1px solid var(--line);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:1px;text-align:left;background:none;font:inherit;color:inherit}
 button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
@@ -335,7 +343,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.2 &middot; 14/12/2026 23:57</span></footer>
+<footer><span id="appVersion">v2.3 &middot; 15/12/2026 12:35</span></footer>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -1254,8 +1262,9 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     const money = plusMoney(s), act = allStats().filter(x => x.minutes > 0);
     const avgMoney = act.length ? act.reduce((t, x) => t + plusMoney(x).total, 0) / act.length : 0;
     const what = data.multi ? `Resumen de ${data.months.length} ${data.months.length === 1 ? "mes" : "meses"}` : "Resumen del mes";
-    box.innerHTML = `<details${summaryOpen ? " open" : ""}><summary>${what}${r.pos ? ` · puesto ${r.pos} de ${r.of} en horas` : ""}</summary><div class="stiles">` +
-      tile("Horas", hs(s.minutes), `${s.days} ${s.days === 1 ? "día" : "días"}` + (s.vac ? ` + ${s.vac} vac.` : "") + (s.perm ? ` + ${s.perm} perm.` : "")) +
+    box.innerHTML = `<details${summaryOpen ? " open" : ""}><summary><span>${what}</span>${r.pos ? `<small>puesto ${r.pos} de ${r.of} en horas</small>` : ""}</summary><div class="stiles">` +
+      tile("Horas efectivas", hs(s.workMin), `${s.days} ${s.days === 1 ? "día trabajado" : "días trabajados"}`) +
+      tile("Horas totales", hs(s.minutes), (s.vac || s.perm ? "efectivas" + (s.vac ? ` + ${s.vac} vac.` : "") + (s.perm ? ` + ${s.perm} perm.` : "") : "sin vacaciones ni permisos") + (s.baja ? ` · ${s.baja} de baja, no ${s.baja === 1 ? "suma" : "suman"}` : "")) +
       `<div class="stile total"><span>Total pluses</span><b>${eur(money.total)}</b><small>media ${eur(avgMoney)} · importes ${PLUS.year}, sin festivos</small></div>` +
       tile("Madrugues", s.madrugues, `<em>${eur(money.madrugue)}</em> · media ` + n1(avg.madrugues)) +
       tile("Nocturnas", hs(s.nightMin), `<em>${eur(money.night)}</em> · media ` + hsr(avg.nightMin)) +
