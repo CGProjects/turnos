@@ -269,6 +269,21 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .vlegend i.vc:first-child{margin-left:0}
 
 footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
+.privacy strong{color:var(--ink)}
+footer .nodata{display:block;margin-bottom:4px}
+footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* Privacidad y aviso */
+#legal{width:min(680px,calc(100vw - 24px));max-height:min(86vh,900px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:0 20px 20px;background:var(--panel);color:var(--ink);font-size:15.5px}
+#legal::backdrop{background:rgb(0 0 0/.55)}
+#legal .lhead{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 12px}
+#legal h2{font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+#legal h3{font:600 21px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:20px 0 4px}
+#legal p{margin:0 0 8px}
+#legal ul{margin:0 0 8px;padding-left:20px}
+#legal .key{background:var(--soft);color:var(--soft-ink);border-radius:8px;padding:12px 14px;font-size:17px}
+#legal a{color:inherit}
+#legal summary{cursor:pointer;padding:6px 0}
+#legal pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;margin:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -303,14 +318,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
       <h2>Suelta aquí el PDF de horarios</h2>
       <p>o toca aquí para elegirlo. Después elige un día, y si quieres una persona, para ver quién trabaja junto.</p>
       <p>¿Varios meses? Suelta varios PDFs a la vez o usa la pestaña «Varios meses».</p>
-      <p class="privacy">El PDF se lee en este dispositivo; no se envía a ningún sitio.</p>
+      <p class="privacy"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en este dispositivo, no se envía a ningún sitio y se olvida al cerrar la página.</p>
     </div>
   </div>
   <div class="drop" id="multiDrop" hidden>
     <div>
       <h2>Suelta aquí los PDFs de varios meses</h2>
       <p>o toca aquí para elegirlos (puedes elegir varios a la vez). Un PDF por mes: si repites un mes, se sustituye.</p>
-      <p class="privacy">Los PDFs se leen en este dispositivo y no se guardan: al cerrar la página se olvidan.</p>
+      <p class="privacy"><strong>Esta app no almacena datos: solo los analiza.</strong> Los PDFs se leen en este dispositivo, no se envían a ningún sitio y se olvidan al cerrar la página.</p>
     </div>
   </div>
   <div class="error" id="error" hidden></div>
@@ -369,7 +384,126 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
     </section>
   </div>
 </main>
-<footer><span id="appVersion">v2.9 &middot; 15/12/2026 21:08</span></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.10 &middot; 17/12/2026 14:19</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<dialog id="legal" aria-labelledby="legalTitle">
+  <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
+  <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
+  <h3>Qué pasa con el PDF</h3>
+  <ul>
+    <li>La lectura y todos los cálculos se hacen en tu dispositivo. Nadie más recibe el PDF, los nombres ni los resultados, tampoco quien ha hecho la app.</li>
+    <li>La app no guarda el PDF, los nombres, los turnos ni los resultados. Solo están en la memoria mientras la página está abierta, y cada vez que la abres hay que cargar el PDF de nuevo.</li>
+    <li>Tu archivo PDF sigue donde lo tenías: la app no lo copia, no lo cambia y no lo borra.</li>
+    <li>No hay registro de usuarios, cookies, publicidad ni estadísticas de uso.</li>
+  </ul>
+  <h3>Qué se guarda en el dispositivo</h3>
+  <p>En la versión web, el navegador guarda una copia de la propia app (sus archivos e iconos) para que funcione sin conexión. Esa copia no contiene ningún dato de los horarios.</p>
+  <h3>Alojamiento de la web</h3>
+  <p>La versión web está alojada en GitHub Pages. Como cualquier servidor, al abrirla GitHub puede registrar datos técnicos de la visita, como la dirección IP. Los trata GitHub según su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">declaración de privacidad</a>; la app no los usa.</p>
+  <h3>Uso responsable</h3>
+  <p>Los horarios contienen datos personales de otras personas. Usa solo horarios a los que tengas acceso legítimo, respeta las normas de tu empresa y no difundas el PDF, capturas ni resultados. Cada persona es responsable del uso que haga de ellos.</p>
+  <h3>Aviso</h3>
+  <ul>
+    <li>Es una herramienta independiente y gratuita. No es una aplicación oficial de ninguna empresa.</li>
+    <li>Los turnos, las horas y los importes de los pluses son orientativos y pueden tener errores. Valen siempre el horario oficial, el convenio y la nómina.</li>
+  </ul>
+  <h3>Licencias</h3>
+  <p>Para leer los PDF se usa pdf.js, © Mozilla Foundation, con <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">licencia Apache 2.0</a>. La letra es Barlow, © 2017 The Barlow Project Authors, con licencia SIL Open Font License 1.1.</p>
+  <details><summary>Licencia completa de la letra Barlow (en inglés)</summary><pre lang="en">
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></details>
+</dialog>
 <script>
 /**
  * @licstart The following is the entire license notice for the
@@ -1466,6 +1600,12 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
   $("shiftsBox").addEventListener("toggle", scrollShifts);
   $("summary").addEventListener("toggle", e => { summaryOpen = e.target.open; }, true);
   $("changePerson").addEventListener("click", () => choosePerson(null));
+  $("legalBtn").addEventListener("click", () => $("legal").showModal());
+  // Pulsar fuera del cuadro de «Privacidad y aviso» también lo cierra.
+  $("legal").addEventListener("click", e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close();
+  });
   render();
 })();
 
@@ -1481,7 +1621,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261215-210824" && !used) location.reload();
+      if (m && m[1] !== "20261217-141901" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
