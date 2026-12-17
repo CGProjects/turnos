@@ -254,16 +254,39 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .vac .vname small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
 .vac .vtot{padding:0 8px;text-align:right;font-weight:600}
 .vac .vmonth{text-align:left;padding:4px 6px;font:600 16px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap}
-.vac .vd{width:17px;min-width:17px;text-align:center;font-size:10px;font-weight:500;color:var(--muted);padding:2px 0}
-.vac .vc{width:17px;min-width:17px;height:24px}
+.vac .vd{width:19px;min-width:19px;border-right:1px solid var(--line);text-align:center;font-size:10px;font-weight:500;color:var(--muted);padding:2px 0}
+.vac .vc{width:19px;min-width:19px;height:24px;border-right:1px solid var(--line)}
+.vac .vc:is(.amarillo,.azul,.morado,.verde,.rojo,.negro){border-right-color:var(--cell);border-bottom-color:var(--cell)}
 .vac .we{background:var(--tint)}
 .vac .m1{border-left:2px solid color-mix(in srgb,var(--ink) 45%,transparent)}
-.vac .vc.amarillo,.vc.amarillo{background:#f2d84a}.vac .vc.azul,.vc.azul{background:#7fd2f2}.vac .vc.morado,.vc.morado,.vac .vc.verde{background:#a98bc9}.vac .vc.rojo,.vc.rojo{background:#e5544a}.vac .vc.negro,.vc.negro{background:light-dark(#22252b,#8b919b)}
+.vac .vc.amarillo,.vc.amarillo{background:#f2d84a}.vac .vc.azul,.vc.azul{background:#7fd2f2}.vac .vc.morado,.vc.morado,.vc.verde{background:#a98bc9}.vac .vc.rojo,.vc.rojo{background:#e5544a}.vac .vc.negro,.vc.negro{background:light-dark(#22252b,#8b919b)}
 .vac .vcount th{padding:3px 0;font-weight:700}
 .vac .vcount .vname{font-size:13px;color:var(--ink)}
-.vac .vcount span{display:block;margin:0 1px;border-radius:3px;font-size:10px;line-height:18px;background:color-mix(in srgb,#f2d84a calc(var(--a) * 100%),transparent)}
+.vac .vcount span{color:var(--ink);display:block;margin:0 1px;border-radius:3px;font-size:10px;line-height:18px;background:color-mix(in srgb,#f2d84a calc(var(--a) * 42%),transparent)}
 .vac tbody tr:hover td{background:var(--tint);cursor:pointer}
 .vac tbody tr:hover td.vc.amarillo{background:#e6c62a}
+/* Vacaciones en el móvil: un mes cada vez y, por persona, una casilla numerada por día (sin arrastrar de lado) */
+#vacView{--cell:rgb(0 0 0/.38)}
+#vacNav{position:sticky;top:0;z-index:2;margin:0;padding:8px 0;background:var(--panel);justify-content:space-between;border-bottom:1px solid var(--line)}
+#vacNav button{width:48px;height:44px}
+#vacCards{scroll-margin-top:62px}
+.vcard{padding:12px 0;border-bottom:1px solid var(--line)}
+.vcard[data-name]{cursor:pointer}
+.vcard .vhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.vcard .rname{font-size:16px;font-weight:600}
+.vcard .vhead b{white-space:nowrap;font-weight:600;font-size:14px}
+.vcard small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
+.vstrip{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));margin-top:8px;border:solid var(--line);border-width:1px 0 0 1px;font-size:12px;font-variant-numeric:tabular-nums}
+.vstrip span{display:grid;place-items:center;height:26px;border:solid var(--line);border-width:0 1px 1px 0;color:var(--muted)}
+.vstrip .we{background:var(--tint)}
+.vstrip .vc:is(.amarillo,.azul,.morado,.verde,.rojo,.negro){border-color:var(--cell);color:#141516;font-weight:600}
+.vstrip .vc.amarillo{background:#f2d84a}.vstrip .vc.azul{background:#7fd2f2}.vstrip .vc:is(.morado,.verde){background:#a98bc9}.vstrip .vc.rojo{background:#e5544a}
+.vstrip .vc.negro{background:light-dark(#22252b,#8b919b);color:light-dark(#fff,#141516)}
+.vstrip.vcnt span{height:38px;align-content:center;line-height:1.15;font-size:11px}
+.vstrip.vcnt b{font-size:14px;color:var(--ink)}
+.vstrip.vcnt .has{color:var(--ink);background:color-mix(in srgb,#f2d84a calc(var(--a) * 42%),transparent)}
+@media(min-width:600px){.vstrip{grid-template-columns:repeat(31,minmax(0,1fr))}}
+@media(max-width:860px){#vacView .rtools{width:100%;gap:10px 14px}#vacSearch,#vacSort{flex:1 1 130px;min-width:0;min-height:44px}#vacInfo{margin-top:10px}#vacView .chk{min-height:32px}}
 .vlegend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 8px}
 .vlegend i.vc{display:inline-block;width:14px;height:14px;border-radius:3px;margin-left:6px}
 .vlegend i.vc:first-child{margin-left:0}
@@ -351,7 +374,9 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     <p class="muted sub" id="vacInfo"></p>
     <p class="vlegend" id="vacLegend"></p>
     <p class="muted hint">Pulsa una persona para ir a su calendario.</p>
-    <div class="tablewrap"><table class="vac" id="vacTable"></table></div>
+    <div class="mnav" id="vacNav" hidden><button type="button" id="vacPrev" aria-label="Mes anterior">‹</button><span id="vacMonth" aria-live="polite"></span><button type="button" id="vacNext" aria-label="Mes siguiente">›</button></div>
+    <div id="vacCards" hidden></div>
+    <div class="tablewrap" id="vacWrap"><table class="vac" id="vacTable"></table></div>
   </section>
 
   <section id="rankView" hidden>
@@ -384,7 +409,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.11 &middot; 17/12/2026 14:50</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.12 &middot; 17/12/2026 17:08</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1398,7 +1423,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   /* ---------- Vacaciones (solo en «Varios meses») ----------
      Una fila por persona y una columna por día de todos los meses; los días de vacaciones, en amarillo.
-     Arriba, cuántas personas están de vacaciones cada día. */
+     Arriba, cuántas personas están de vacaciones cada día.
+     En pantallas estrechas, un mes cada vez (el del día elegido) y una ficha por persona. */
   const dayNum = d => Math.round(Date.UTC(d.year, d.month - 1, d.day) / 86400000);
   /* Tramos seguidos de días: «1–14 sep · 3–5 oct». */
   function periods(days) {
@@ -1425,14 +1451,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const withVac = all.filter(r => r.n);
     $("vacInfo").textContent = `${data.title} · ${withVac.length} ${withVac.length === 1 ? "persona" : "personas"} con vacaciones · ${withVac.reduce((t, r) => t + r.n, 0)} días en total`;
     $("vacLegend").innerHTML = `<i class="vc amarillo"></i> Vacaciones`;
+    const dcls = d => { const w = new Date(d.year, d.month - 1, d.day).getDay(); return (w === 0 || w === 6 ? " we" : "") + (d.day === 1 ? " m1" : ""); };
+    const countOf = d => all.reduce((t, r) => t + (r.ab[d.key] === "amarillo"), 0);
+    const small = narrow();
+    $("vacNav").hidden = $("vacCards").hidden = !small;
+    $("vacWrap").hidden = small;
+    if (small) { $("vacTable").innerHTML = ""; renderVacCards(rows, { q, onlyWith, showAll, dcls, countOf }); return; }
+    $("vacCards").innerHTML = "";
     // Cabecera: meses y días (fines de semana sombreados; raya al empezar cada mes).
     const months = [];
     for (const d of days) {
       const mk = d.key.slice(0, 7), last = months[months.length - 1];
       if (last && last.mk === mk) last.n++; else months.push({ mk, n: 1 });
     }
-    const dcls = d => { const w = new Date(d.year, d.month - 1, d.day).getDay(); return (w === 0 || w === 6 ? " we" : "") + (d.day === 1 ? " m1" : ""); };
-    const count = days.map(d => all.reduce((t, r) => t + (r.ab[d.key] === "amarillo"), 0));
+    const count = days.map(countOf);
     const maxC = Math.max(1, ...count);
     let html = `<thead><tr><th class="vname" rowspan="2">Persona</th><th class="num vtot" rowspan="2">Días</th>` +
       months.map(m => `<th class="vmonth m1" colspan="${m.n}">${esc(cap(monthLabel(m.mk)))}</th>`).join("") + `</tr><tr>` +
@@ -1448,6 +1480,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if (!rows.length) html += `<tr><td class="vname muted" colspan="${days.length + 2}">${q ? `Nadie coincide con «${esc($("vacSearch").value)}».` : "Nadie tiene vacaciones en estos meses."}</td></tr>`;
     $("vacTable").innerHTML = html + `</tbody>`;
+  }
+  /* Versión para el móvil. Con «Solo quien tiene vacaciones» salen las personas con vacaciones ese mes;
+     al buscar, también las que las tienen en otro mes (sus periodos se leen bajo el nombre). */
+  function renderVacCards(rows, { q, onlyWith, showAll, dcls, countOf }) {
+    const mk = dayKey.slice(0, 7), i = data.monthKeys.indexOf(mk), days = data.days.filter(d => d.key.startsWith(mk));
+    $("vacMonth").textContent = cap(monthLabel(mk));
+    $("vacPrev").disabled = i <= 0;
+    $("vacNext").disabled = i >= data.monthKeys.length - 1;
+    const count = days.map(countOf), maxC = Math.max(1, ...count);
+    const inMonth = r => days.reduce((t, d) => t + (r.ab[d.key] === "amarillo"), 0);
+    const list = rows.map(r => ({ ...r, m: inMonth(r) })).filter(r => q || !onlyWith || r.m);
+    // «Por días» ordena por los días del mes que se ve.
+    if ($("vacSort").value === "days") list.sort((a, b) => b.m - a.m || b.n - a.n || a.name.localeCompare(b.name, "es"));
+    const nd = n => `${n} ${n === 1 ? "día" : "días"}`;
+    let html = `<div class="vcard"><div class="vhead"><strong>Personas de vacaciones cada día</strong></div><div class="vstrip vcnt">` +
+      days.map((d, k) => `<span class="${count[k] ? "has" : dcls(d)}" style="--a:${(count[k] / maxC).toFixed(2)}">${d.day}<b>${count[k] || "&nbsp;"}</b></span>`).join("") + `</div></div>`;
+    for (const r of list) {
+      html += `<div class="vcard" data-name="${esc(r.name)}"><div class="vhead"><button type="button" class="rname">${esc(r.name)}</button>` +
+        (r.n ? `<b>${r.m === r.n ? nd(r.n) : `${r.m} de ${nd(r.n)}`}</b>` : "") + `</div>${r.periods ? `<small>${r.periods}</small>` : ""}<div class="vstrip" aria-hidden="true">` +
+        days.map(d => { const c = r.ab[d.key]; return `<span class="vc${c && (c === "amarillo" || showAll) ? " " + c : ""}${dcls(d)}">${d.day}</span>`; }).join("") + `</div></div>`;
+    }
+    if (!list.length) html += `<p class="muted">${q ? `Nadie coincide con «${esc($("vacSearch").value)}».` : `Nadie tiene vacaciones en ${esc(monthLabel(mk))}.`}</p>`;
+    $("vacCards").innerHTML = html;
+  }
+  /* Cambia de mes en el móvil; si se había bajado por la lista, vuelve a su principio. */
+  function stepVac(dir) {
+    stepMonth(dir); renderVac();
+    if ($("vacCards").getBoundingClientRect().top < 0) $("vacCards").scrollIntoView({ block: "start" });
   }
 
   /* ---------- Resumen de la persona (junto al nombre, en «Calendario»), con la media de todos ---------- */
@@ -1581,12 +1641,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   });
   ["vacSearch", "vacOnly", "vacAll", "vacSort"].forEach(id => $(id).addEventListener(id === "vacSearch" ? "input" : "change", renderVac));
   // Pulsar una persona en «Vacaciones» abre su calendario en su primer día de vacaciones.
-  $("vacTable").addEventListener("click", e => {
-    const n = e.target.closest("tr[data-name]"); if (!n) return;
-    const ab = data.absent[n.dataset.name] || {}, d = data.days.find(x => ab[x.key] === "amarillo");
+  // En el móvil, en el primero del mes que se está viendo, si tiene.
+  for (const id of ["vacTable", "vacCards"]) $(id).addEventListener("click", e => {
+    const n = e.target.closest("[data-name]"); if (!n) return;
+    const ab = data.absent[n.dataset.name] || {}, vac = data.days.filter(x => ab[x.key] === "amarillo");
+    const d = (id === "vacCards" && vac.find(x => x.key.startsWith(dayKey.slice(0, 7)))) || vac[0];
     if (d) dayKey = d.key;
     choosePerson(n.dataset.name); goCalendar();
   });
+  $("vacPrev").addEventListener("click", () => stepVac(-1));
+  $("vacNext").addEventListener("click", () => stepVac(1));
+  // Al girar el móvil o cambiar el ancho de la ventana se pasa de fichas a tabla, o al revés.
+  matchMedia("(max-width: 860px)").addEventListener("change", () => { if (data && mode === "vac") renderVac(); });
   $("summary").addEventListener("click", e => {
     const m = e.target.closest("tr[data-month]");
     if (m) { dayKey = data.days.find(d => d.key.startsWith(m.dataset.month)).key; shiftSel = null; renderSummary(); renderCalendar(); renderResult(); return; }
@@ -1617,7 +1683,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261217-145058" && !used) location.reload();
+      if (m && m[1] !== "20261217-170819" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
