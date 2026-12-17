@@ -265,27 +265,44 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .vac .vcount span{color:var(--ink);display:block;margin:0 1px;border-radius:3px;font-size:10px;line-height:18px;background:color-mix(in srgb,#f2d84a calc(var(--a) * 42%),transparent)}
 .vac tbody tr:hover td{background:var(--tint);cursor:pointer}
 .vac tbody tr:hover td.vc.amarillo{background:#e6c62a}
-/* Vacaciones en el móvil: un mes cada vez y, por persona, una casilla numerada por día (sin arrastrar de lado) */
+/* Vacaciones en el móvil: una tabla con una quincena cada vez (el mes entero desde 600 px), que cabe entera a lo ancho (sin arrastrar de lado) */
 #vacView{--cell:rgb(0 0 0/.38)}
 #vacNav{position:sticky;top:0;z-index:2;margin:0;padding:8px 0;background:var(--panel);justify-content:space-between;border-bottom:1px solid var(--line)}
 #vacNav button{width:48px;height:44px}
-#vacCards{scroll-margin-top:62px}
-.vcard{padding:12px 0;border-bottom:1px solid var(--line)}
-.vcard[data-name]{cursor:pointer}
-.vcard .vhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.vcard .rname{font-size:16px;font-weight:600}
-.vcard .vhead b{white-space:nowrap;font-weight:600;font-size:14px}
-.vcard small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
-.vstrip{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));margin-top:8px;border:solid var(--line);border-width:1px 0 0 1px;font-size:12px;font-variant-numeric:tabular-nums}
-.vstrip span{display:grid;place-items:center;height:26px;border:solid var(--line);border-width:0 1px 1px 0;color:var(--muted)}
-.vstrip .we{background:var(--tint)}
-.vstrip .vc:is(.amarillo,.azul,.morado,.verde,.rojo,.negro){border-color:var(--cell);color:#141516;font-weight:600}
-.vstrip .vc.amarillo{background:#f2d84a}.vstrip .vc.azul{background:#7fd2f2}.vstrip .vc:is(.morado,.verde){background:#a98bc9}.vstrip .vc.rojo{background:#e5544a}
-.vstrip .vc.negro{background:light-dark(#22252b,#8b919b);color:light-dark(#fff,#141516)}
-.vstrip.vcnt span{height:38px;align-content:center;line-height:1.15;font-size:11px}
-.vstrip.vcnt b{font-size:14px;color:var(--ink)}
-.vstrip.vcnt .has{color:var(--ink);background:color-mix(in srgb,#f2d84a calc(var(--a) * 42%),transparent)}
-@media(min-width:600px){.vstrip{grid-template-columns:repeat(31,minmax(0,1fr))}}
+/* La línea entre los nombres y los días se arrastra para cambiar el ancho de los nombres. Si es estrecha, los nombres van en una línea, recortados. */
+.vmini,.vac .vname{touch-action:pan-y pinch-zoom}
+:is(.vmini .vn,.vac .vname:not([colspan])){border-right:2px solid var(--board)}
+:is(.vmini,.vac) thead :is(.vn,.vname){z-index:3}
+.vhd{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:24px}
+.grip{position:absolute;top:50%;right:0;width:22px;height:22px;margin-top:-11px;display:grid;place-items:center;border-radius:6px 0 0 6px;background:var(--board);color:var(--board-ink);font:700 13px/1 Barlow,sans-serif;letter-spacing:1px;cursor:col-resize;touch-action:none;user-select:none}
+.grip::after{content:"";position:absolute;inset:-10px}
+#vacView.online :is(.vmini,.vac){cursor:col-resize}#vacView.online :is(.vmini,.vac) *{cursor:col-resize}
+#vacView.dragging{user-select:none}
+.vac .vname:not([colspan]){width:var(--vn);min-width:var(--vn);max-width:var(--vn)}
+.tight :is(tbody .vn,.vcount .vname,tbody .vname:not([colspan])),.tight :is(.vn,.vname) :is(.rname,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tight :is(.vn,.vname) .rname{display:block;width:100%}
+.tight .vmini tr[data-name] td{height:38px}
+.tight .vmini .vhd{visibility:hidden}
+#vacCards{scroll-margin-top:61px;margin:0 -10px}
+#vacCards>p{margin:12px 10px}
+.vmini{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.vmini th,.vmini td{padding:0;border:solid var(--line);border-width:0 1px 1px 0;text-align:center}
+.vmini .vn{width:var(--vn,98px);padding:5px 6px 5px 4px;text-align:left;overflow-wrap:anywhere}
+.vmini thead th{position:sticky;top:61px;z-index:1;background:var(--panel);font-size:11px;line-height:1.1;font-weight:600;padding:3px 0}
+.vmini thead .we{background:var(--tint)}
+.vmini thead .vn{font-size:12px;padding-left:4px;color:var(--muted)}
+.vmini .vcnt td{font-size:11px;line-height:1.1;font-weight:600;padding:3px 0}
+.vmini .vcnt .vn{font-size:12px;padding:5px 6px 5px 4px}
+.vmini .has{background:color-mix(in srgb,#f2d84a calc(var(--a) * 42%),transparent)}
+.vmini tr[data-name]{cursor:pointer}
+.vmini tr[data-name] td{height:42px}
+.vmini .rname{font-size:12.5px;line-height:1.2}
+.vmini small{display:block;font-size:12px;line-height:1.25;color:var(--muted)}
+.vmini .we{background:var(--tint)}
+.vmini .vc{font-size:11px;font-weight:600;color:#141516}
+.vmini .vc:is(.amarillo,.azul,.morado,.verde,.rojo,.negro){border-right-color:var(--cell);border-bottom-color:var(--cell)}
+.vmini .vc.amarillo{background:#f2d84a}.vmini .vc.azul{background:#7fd2f2}.vmini .vc:is(.morado,.verde){background:#a98bc9}.vmini .vc.rojo{background:#e5544a}.vmini .vc.negro{background:light-dark(#22252b,#8b919b)}
+@media(min-width:600px){.vmini .rname{font-size:14px}}
 @media(max-width:860px){#vacView .rtools{width:100%;gap:10px 14px}#vacSearch,#vacSort{flex:1 1 130px;min-width:0;min-height:44px}#vacInfo{margin-top:10px}#vacView .chk{min-height:32px}}
 .vlegend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 8px}
 .vlegend i.vc{display:inline-block;width:14px;height:14px;border-radius:3px;margin-left:6px}
@@ -373,7 +390,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </div></div>
     <p class="muted sub" id="vacInfo"></p>
     <p class="vlegend" id="vacLegend"></p>
-    <p class="muted hint">Pulsa una persona para ir a su calendario.</p>
+    <p class="muted hint">Pulsa una persona para ir a su calendario. Arrastra la línea azul para ensanchar o encoger los nombres.</p>
     <div class="mnav" id="vacNav" hidden><button type="button" id="vacPrev" aria-label="Mes anterior">‹</button><span id="vacMonth" aria-live="polite"></span><button type="button" id="vacNext" aria-label="Mes siguiente">›</button></div>
     <div id="vacCards" hidden></div>
     <div class="tablewrap" id="vacWrap"><table class="vac" id="vacTable"></table></div>
@@ -409,7 +426,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.12 &middot; 17/12/2026 17:08</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.13 &middot; 17/12/2026 17:39</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1424,7 +1441,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* ---------- Vacaciones (solo en «Varios meses») ----------
      Una fila por persona y una columna por día de todos los meses; los días de vacaciones, en amarillo.
      Arriba, cuántas personas están de vacaciones cada día.
-     En pantallas estrechas, un mes cada vez (el del día elegido) y una ficha por persona. */
+     En pantallas estrechas, una quincena o un mes cada vez (los del día elegido), que cabe a lo ancho. */
   const dayNum = d => Math.round(Date.UTC(d.year, d.month - 1, d.day) / 86400000);
   /* Tramos seguidos de días: «1–14 sep · 3–5 oct». */
   function periods(days) {
@@ -1456,7 +1473,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const small = narrow();
     $("vacNav").hidden = $("vacCards").hidden = !small;
     $("vacWrap").hidden = small;
-    if (small) { $("vacTable").innerHTML = ""; renderVacCards(rows, { q, onlyWith, showAll, dcls, countOf }); return; }
+    if (small) { $("vacTable").innerHTML = ""; renderVacCards(rows, { q, onlyWith, showAll, dcls, countOf }); setNameWidth(); return; }
     $("vacCards").innerHTML = "";
     // Cabecera: meses y días (fines de semana sombreados; raya al empezar cada mes).
     const months = [];
@@ -1466,13 +1483,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     const count = days.map(countOf);
     const maxC = Math.max(1, ...count);
-    let html = `<thead><tr><th class="vname" rowspan="2">Persona</th><th class="num vtot" rowspan="2">Días</th>` +
+    let html = `<thead><tr><th class="vname" rowspan="2">${NAME_HEAD}</th><th class="num vtot" rowspan="2">Días</th>` +
       months.map(m => `<th class="vmonth m1" colspan="${m.n}">${esc(cap(monthLabel(m.mk)))}</th>`).join("") + `</tr><tr>` +
       days.map(d => `<th class="vd${dcls(d)}">${d.day}</th>`).join("") + `</tr>` +
       `<tr class="vcount"><th class="vname">De vacaciones</th><th></th>` +
       days.map((d, i) => `<th class="vd${dcls(d)}" title="${d.day} ${MONTH_ABBR[d.month - 1]}: ${count[i]} de vacaciones"><span style="--a:${(count[i] / maxC).toFixed(2)}">${count[i] || ""}</span></th>`).join("") + `</tr></thead><tbody>`;
     for (const r of rows) {
-      html += `<tr data-name="${esc(r.name)}"><td class="vname"><button type="button" class="rname">${esc(r.name)}</button>${r.periods ? `<small>${r.periods}</small>` : ""}</td><td class="num vtot">${r.n || ""}</td>` +
+      html += `<tr data-name="${esc(r.name)}"><td class="vname" title="${esc(r.name)}"><button type="button" class="rname">${esc(r.name)}</button>${r.periods ? `<small>${r.periods}</small>` : ""}</td><td class="num vtot">${r.n || ""}</td>` +
         days.map(d => {
           const c = r.ab[d.key], on = c && (c === "amarillo" || showAll);
           return `<td class="vc${on ? " " + c : ""}${dcls(d)}"${on ? ` title="${d.day} ${MONTH_ABBR[d.month - 1]}${NAMES[c] ? ": " + NAMES[c] : ""}"` : ""}></td>`;
@@ -1480,33 +1497,92 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if (!rows.length) html += `<tr><td class="vname muted" colspan="${days.length + 2}">${q ? `Nadie coincide con «${esc($("vacSearch").value)}».` : "Nadie tiene vacaciones en estos meses."}</td></tr>`;
     $("vacTable").innerHTML = html + `</tbody>`;
+    setNameWidth();
   }
-  /* Versión para el móvil. Con «Solo quien tiene vacaciones» salen las personas con vacaciones ese mes;
-     al buscar, también las que las tienen en otro mes (sus periodos se leen bajo el nombre). */
+  /* Ancho de la columna de nombres: [mínimo, máximo, el de ahora, por debajo de cuál se recortan] según la
+     pantalla. Solo dura mientras la página está abierta (la app no guarda nada). */
+  const nameWidth = { phone: [40, 200, 98, 90], wide: [40, 320, 170, 130], full: [60, 400, 220, 150] };
+  function setNameWidth(value) {
+    const w = nameWidth[!narrow() ? "full" : wholeMonth.matches ? "wide" : "phone"];
+    if (value) w[2] = Math.round(Math.min(w[1], Math.max(w[0], value)));
+    const grip = document.querySelector("#vacView .grip");
+    if (grip) for (const [k, v] of [["min", w[0]], ["max", w[1]], ["now", w[2]]]) grip.setAttribute("aria-value" + k, v);
+    $("vacView").style.setProperty("--vn", w[2] + "px");
+    $("vacView").classList.toggle("tight", w[2] < w[3]);
+    return w[2];
+  }
+  /* Cabecera de los nombres, con el tirador de la línea (también se mueve con las flechas del teclado). */
+  const NAME_HEAD = `<span class="vhd">Persona</span><span class="grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Ancho de los nombres">‹›</span>`;
+  /* Arrastrar la línea, en cualquier punto de la tabla. Un toque sin mover sigue abriendo a la persona. */
+  function dragNames(box) {
+    let drag = null, moved = false;
+    const view = $("vacView");
+    const near = e => {
+      if (e.target.closest(".grip")) return true;
+      const cell = box.querySelector("thead :is(.vn, .vname)"), t = e.target.closest("table");
+      return !!cell && !!t && Math.abs(e.clientX - cell.getBoundingClientRect().right) <= (e.pointerType === "mouse" ? 6 : 14);
+    };
+    box.addEventListener("pointerdown", e => {
+      moved = false;
+      if (!e.isPrimary || e.button || !near(e)) return;
+      drag = { id: e.pointerId, x: e.clientX, w: setNameWidth() };
+      view.classList.add("dragging");
+    });
+    box.addEventListener("pointermove", e => {
+      if (!drag) { view.classList.toggle("online", e.pointerType === "mouse" && near(e)); return; }
+      if (e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!moved && Math.abs(dx) < 4) return;
+      if (!moved) { moved = true; box.setPointerCapture(e.pointerId); }
+      setNameWidth(drag.w + dx);
+    });
+    const end = () => { drag = null; view.classList.remove("dragging", "online"); };
+    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, end);
+    box.addEventListener("pointerleave", () => { if (!drag) view.classList.remove("online"); });
+    box.addEventListener("click", e => { if (moved) { moved = false; e.stopPropagation(); } }, true);
+    box.addEventListener("keydown", e => {
+      const dir = { ArrowLeft: -10, ArrowRight: 10 }[e.key];
+      if (dir && e.target.closest(".grip")) { e.preventDefault(); setNameWidth(setNameWidth() + dir); }
+    });
+  }
+  /* Versión para el móvil: una tabla con los días de una quincena o, si caben (600 px), de un mes. Con
+     «Solo quien tiene vacaciones» salen las personas con vacaciones esos días; al buscar, también las que
+     las tienen en otros. Bajo el nombre van sus días de ese mes («20–25») o, si no tiene, los de otros. */
+  const wholeMonth = matchMedia("(min-width: 600px)");
+  const vacPage = k => wholeMonth.matches ? k.slice(0, 7) : k.slice(0, 7) + (+k.slice(8) <= 15 ? "a" : "b");
+  const vacPages = () => [...new Set(data.days.map(d => vacPage(d.key)))];
   function renderVacCards(rows, { q, onlyWith, showAll, dcls, countOf }) {
-    const mk = dayKey.slice(0, 7), i = data.monthKeys.indexOf(mk), days = data.days.filter(d => d.key.startsWith(mk));
-    $("vacMonth").textContent = cap(monthLabel(mk));
+    const mk = dayKey.slice(0, 7), page = vacPage(dayKey), pages = vacPages(), i = pages.indexOf(page);
+    const month = data.days.filter(d => d.key.startsWith(mk)), days = month.filter(d => vacPage(d.key) === page);
+    const span = wholeMonth.matches ? monthLabel(mk) : `${days[0].day}–${days[days.length - 1].day} ${monthLabel(mk)}`;
+    $("vacMonth").textContent = cap(span);
     $("vacPrev").disabled = i <= 0;
-    $("vacNext").disabled = i >= data.monthKeys.length - 1;
+    $("vacNext").disabled = i >= pages.length - 1;
     const count = days.map(countOf), maxC = Math.max(1, ...count);
     const inMonth = r => days.reduce((t, d) => t + (r.ab[d.key] === "amarillo"), 0);
     const list = rows.map(r => ({ ...r, m: inMonth(r) })).filter(r => q || !onlyWith || r.m);
-    // «Por días» ordena por los días del mes que se ve.
+    // «Por días» ordena por los días que se ven.
     if ($("vacSort").value === "days") list.sort((a, b) => b.m - a.m || b.n - a.n || a.name.localeCompare(b.name, "es"));
-    const nd = n => `${n} ${n === 1 ? "día" : "días"}`;
-    let html = `<div class="vcard"><div class="vhead"><strong>Personas de vacaciones cada día</strong></div><div class="vstrip vcnt">` +
-      days.map((d, k) => `<span class="${count[k] ? "has" : dcls(d)}" style="--a:${(count[k] / maxC).toFixed(2)}">${d.day}<b>${count[k] || "&nbsp;"}</b></span>`).join("") + `</div></div>`;
+    const monthAbbr = " " + MONTH_ABBR[+mk.slice(5) - 1];
+    const inAll = r => month.filter(d => r.ab[d.key] === "amarillo");
+    const under = r => inAll(r).length ? periods(inAll(r)).replaceAll(monthAbbr, "").replaceAll(" · ", ", ") : r.periods;
+    let html = `<table class="vmini"><thead><tr><th class="vn">${NAME_HEAD}</th>` + days.map(d => `<th class="${dcls(d)}">${d.day}</th>`).join("") + `</tr></thead><tbody>` +
+      `<tr class="vcnt"><td class="vn">De vacaciones</td>` +
+      days.map((d, k) => `<td class="${count[k] ? "has" : dcls(d)}" style="--a:${(count[k] / maxC).toFixed(2)}">${count[k] || ""}</td>`).join("") + `</tr>`;
     for (const r of list) {
-      html += `<div class="vcard" data-name="${esc(r.name)}"><div class="vhead"><button type="button" class="rname">${esc(r.name)}</button>` +
-        (r.n ? `<b>${r.m === r.n ? nd(r.n) : `${r.m} de ${nd(r.n)}`}</b>` : "") + `</div>${r.periods ? `<small>${r.periods}</small>` : ""}<div class="vstrip" aria-hidden="true">` +
-        days.map(d => { const c = r.ab[d.key]; return `<span class="vc${c && (c === "amarillo" || showAll) ? " " + c : ""}${dcls(d)}">${d.day}</span>`; }).join("") + `</div></div>`;
+      html += `<tr data-name="${esc(r.name)}"><td class="vn" title="${esc(r.name)}"><button type="button" class="rname">${esc(r.name)}</button>${r.n ? `<small>${under(r)}</small>` : ""}</td>` +
+        days.map(d => { const c = r.ab[d.key]; return `<td class="vc${c && (c === "amarillo" || showAll) ? " " + c : ""}${dcls(d)}">${c === "amarillo" ? d.day : ""}</td>`; }).join("") + `</tr>`;
     }
-    if (!list.length) html += `<p class="muted">${q ? `Nadie coincide con «${esc($("vacSearch").value)}».` : `Nadie tiene vacaciones en ${esc(monthLabel(mk))}.`}</p>`;
+    html += `</tbody></table>`;
+    if (!list.length) html += `<p class="muted">${q ? `Nadie coincide con «${esc($("vacSearch").value)}».` : `Nadie tiene vacaciones en estos días (${esc(span)}).`}</p>`;
     $("vacCards").innerHTML = html;
   }
-  /* Cambia de mes en el móvil; si se había bajado por la lista, vuelve a su principio. */
+  /* Cambia de quincena o de mes en el móvil; si se había bajado por la lista, vuelve a su principio. */
   function stepVac(dir) {
-    stepMonth(dir); renderVac();
+    const pages = vacPages(), next = pages[pages.indexOf(vacPage(dayKey)) + dir];
+    if (!next) return;
+    dayKey = data.days.find(d => vacPage(d.key) === next).key; shiftSel = null;
+    renderVac();
     if ($("vacCards").getBoundingClientRect().top < 0) $("vacCards").scrollIntoView({ block: "start" });
   }
 
@@ -1641,18 +1717,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   });
   ["vacSearch", "vacOnly", "vacAll", "vacSort"].forEach(id => $(id).addEventListener(id === "vacSearch" ? "input" : "change", renderVac));
   // Pulsar una persona en «Vacaciones» abre su calendario en su primer día de vacaciones.
-  // En el móvil, en el primero del mes que se está viendo, si tiene.
+  // En el móvil, en el primero de los que se están viendo, si tiene.
   for (const id of ["vacTable", "vacCards"]) $(id).addEventListener("click", e => {
     const n = e.target.closest("[data-name]"); if (!n) return;
     const ab = data.absent[n.dataset.name] || {}, vac = data.days.filter(x => ab[x.key] === "amarillo");
-    const d = (id === "vacCards" && vac.find(x => x.key.startsWith(dayKey.slice(0, 7)))) || vac[0];
+    const d = (id === "vacCards" && vac.find(x => vacPage(x.key) === vacPage(dayKey))) || vac[0];
     if (d) dayKey = d.key;
     choosePerson(n.dataset.name); goCalendar();
   });
+  dragNames($("vacCards")); dragNames($("vacWrap"));
   $("vacPrev").addEventListener("click", () => stepVac(-1));
   $("vacNext").addEventListener("click", () => stepVac(1));
-  // Al girar el móvil o cambiar el ancho de la ventana se pasa de fichas a tabla, o al revés.
-  matchMedia("(max-width: 860px)").addEventListener("change", () => { if (data && mode === "vac") renderVac(); });
+  // Al girar el móvil o cambiar el ancho de la ventana se pasa de la tabla del móvil a la completa, o al revés.
+  for (const m of [matchMedia("(max-width: 860px)"), wholeMonth]) m.addEventListener("change", () => { if (data && mode === "vac") renderVac(); });
   $("summary").addEventListener("click", e => {
     const m = e.target.closest("tr[data-month]");
     if (m) { dayKey = data.days.find(d => d.key.startsWith(m.dataset.month)).key; shiftSel = null; renderSummary(); renderCalendar(); renderResult(); return; }
@@ -1683,7 +1760,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261217-170819" && !used) location.reload();
+      if (m && m[1] !== "20261217-173904" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
