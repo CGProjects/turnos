@@ -155,9 +155,10 @@ summary{cursor:pointer;font-weight:600}
 .grp.mine{box-shadow:inset 4px 0 0 var(--board)}
 .grp.on{background:var(--soft);color:var(--soft-ink);border-radius:6px;box-shadow:inset 0 0 0 1px var(--soft-line)}
 .modes{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;box-shadow:inset 0 -2px 0 var(--line)}
-.modes button{border:0;background:none;padding:10px 14px;font:600 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.modes button{flex:none;border:0;background:none;padding:10px 14px;font:600 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
 .modes button.on{color:var(--ink);border-bottom-color:var(--board)}
 .modes button:hover{color:var(--ink)}
+@media(max-width:350px){.modes:not(.sub) button{padding:10px 8px}}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rhead h2{margin:0}
 #rankSearch,#vacSearch,#vacSort{padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink);min-width:220px}
@@ -237,7 +238,7 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 #subModes .miss{margin-left:4px}#subModes .on .miss{color:inherit}
 .miss{font-size:14px;color:var(--hivis);font-weight:600}
 #clearMonths{margin-left:auto}
-.modes.sub{box-shadow:none;margin:0;gap:8px}
+.modes.sub{flex-wrap:wrap;box-shadow:none;margin:0;gap:8px}
 .modes.sub button{border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:17px}
 .modes.sub button.on{background:var(--board);border-color:var(--board);color:var(--board-ink)}
 .mnav{display:flex;align-items:center;gap:6px;font:600 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin-left:auto}
@@ -436,7 +437,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.14.1 &middot; 19/12/2026 20:07</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.14.2 &middot; 19/12/2026 23:33</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1769,7 +1770,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261219-200742" && !used) location.reload();
+      if (m && m[1] !== "20261219-233311" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
