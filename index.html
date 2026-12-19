@@ -49,6 +49,11 @@ header h1 .arrow{display:inline-grid;place-items:center;width:1.1em;height:1.1em
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.ghost:hover{border-color:var(--ink)}
 
+.newapp{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--soft);color:var(--soft-ink);border:1px solid var(--soft-line);text-decoration:none}
+.newapp strong{display:block;font:700 20px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+.newapp small{display:block;font-size:14px;line-height:1.35}
+.newapp b{flex:none;padding:8px 16px;border-radius:8px;background:var(--board);color:var(--board-ink)}
+.newapp:focus-visible{outline:3px solid var(--hivis);outline-offset:2px}
 main{max-width:2000px;margin:0 auto;padding:20px clamp(14px,2vw,28px) 32px}
 .drop{cursor:pointer;display:grid;place-items:center;text-align:center;gap:10px;min-height:46vh;border:3px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:16px;padding:32px 16px;background:repeating-linear-gradient(-45deg,transparent 0 22px,var(--tint) 22px 30px)}
 .drop.over{border-color:var(--ink);background-color:var(--tint)}
@@ -349,6 +354,10 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
   </div>
 </header>
 <main id="app">
+  <a class="newapp" id="newApp" href="https://cgprojects.github.io/aeropuerto/" target="_blank" rel="noopener" hidden>
+    <span><strong>Nueva app: Aeropuerto</strong><small>Lo incluye todo: turnos y escalas en el mismo sitio.</small></span>
+    <b>Abrir</b>
+  </a>
   <nav class="modes" id="modes">
     <button type="button" data-mode="crew" class="on">Calendario</button>
     <button type="button" data-mode="rank">Personas</button>
@@ -427,7 +436,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.14 &middot; 17/12/2026 17:45</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.14.1 &middot; 19/12/2026 20:07</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1743,6 +1752,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const r = e.currentTarget.getBoundingClientRect();
     if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close();
   });
+  // Aviso de la app Aeropuerto: no sale en la copia que va dentro de ella.
+  $("newApp").hidden = window.self !== window.top;
   render();
 })();
 
@@ -1758,7 +1769,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261217-174545" && !used) location.reload();
+      if (m && m[1] !== "20261219-200742" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
