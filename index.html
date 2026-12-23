@@ -332,6 +332,11 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chips>span{background:var(--soft);color:var(--soft-ink);border-radius:6px;padding:3px 8px;font:600 16px/1.3 "Barlow Condensed","Arial Narrow",sans-serif}
 .swnote{margin:14px 0 0}
+#swapCal.strip{position:relative;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 8px;scrollbar-width:thin}
+#swapCal.strip .day{flex:0 0 70px;min-height:104px;gap:3px;scroll-snap-align:center}
+#swapCal.strip .day small{font-size:12px;line-height:1;color:var(--muted)}
+#swapCal.strip .day.sel small{color:var(--board-ink)}
+#swapCal.strip .day:is(.mark,.away) small,#swapCal.strip .day.work small{color:inherit}#swapCal.strip .day.work.sel small{color:var(--board-ink)}
 @media(min-width:371px) and (max-width:430px){.modes:not(.sub) button{padding:10px 7px;font-size:18px}}
 
 footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
@@ -440,8 +445,8 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
       <label class="swlabel" for="swapPerson">Quién eres</label>
       <select id="swapPerson"></select>
       <span class="swlabel">Qué necesitas</span>
-      <div class="swneed" id="swapNeed"><button type="button" data-need="any">Me da igual</button><button type="button" data-need="off">Día libre</button><button type="button" data-need="am">Mañana</button><button type="button" data-need="pm">Tarde</button></div>
-      <div id="swapHours">
+      <div class="swneed" id="swapNeed"><button type="button" data-need="any">Me da igual</button><button type="button" data-need="off">Día libre</button><button type="button" data-need="custom">Personalizado</button></div>
+      <div id="swapHours" hidden>
         <div class="swhour"><label for="fromMode">Entrar</label><select id="fromMode"><option value="after">a partir de</option><option value="before">antes de</option></select><input type="time" id="fromTime" aria-label="Hora de entrada"></div>
         <div class="swhour"><label for="toMode">Salir</label><select id="toMode"><option value="after">a partir de</option><option value="before" selected>antes de</option></select><input type="time" id="toTime" aria-label="Hora de salida"></div>
       </div>
@@ -477,7 +482,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.0 &middot; 23/12/2026 18:04</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.1 &middot; 23/12/2026 18:14</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1126,7 +1131,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (to && to.time && !ok(sl[sl.length - 1][1], mins(to.time) + (mins(to.time) < 360 ? 1440 : 0), to.mode)) return false;
     return true;
   }
-  /* Posibles cambios del día «dayKey». need: "any", "off" (quiero librar), "am" o "pm". */
+  /* Posibles cambios del día «dayKey». need: "any", "off" (quiero librar) o "custom" (mi franja: «from» y «to»). */
   function swaps(data, person, dayKey, { need = "any", from = null, to = null, today = "" } = {}) {
     const { state, free, rest } = swapInfo(data);
     const mine = state(person, dayKey);
@@ -1331,8 +1336,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   /* El mismo calendario sirve en «Calendario» y en «Cambios» (cada uno con sus flechas de mes). */
+  /* Móvil (también en horizontal): en «Cambios», tira de días. En tableta y ordenador, el calendario completo. */
+  const phone = matchMedia("(max-width: 599px), (max-height: 500px) and (pointer: coarse)");
   function renderCalendar() {
-    const swap = mode === "swap", cal = $(swap ? "swapCal" : "calendar");
+    const swap = mode === "swap", cal = $(swap ? "swapCal" : "calendar"), strip = swap && phone.matches;
+    if (swap) cal.classList.toggle("strip", strip);
     const sched = person ? data.people[person] : {};
     // En «Varios meses» se ve un mes cada vez: el del día elegido.
     const mk = dayKey.slice(0, 7);
@@ -1345,10 +1353,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $(nav[2]).disabled = i <= 0;
       $(nav[3]).disabled = i >= data.monthKeys.length - 1;
     }
-    let html = WEEKDAYS.map(w => `<div class="wd">${w}</div>`).join("");
+    // En la tira no hay rejilla semanal: cada día lleva su día de la semana.
+    let html = strip ? "" : WEEKDAYS.map(w => `<div class="wd">${w}</div>`).join("");
     const first = days[0];
     const lead = (new Date(first.year, first.month - 1, first.day).getDay() + 6) % 7;
-    html += "<div></div>".repeat(lead);
+    if (!strip) html += "<div></div>".repeat(lead);
     const away = person ? data.absent?.[person] || {} : {};
     const marks = person ? data.marks?.[person] || {} : {};
     const seen = new Set();   // colores que salen en el mes, para la leyenda
@@ -1360,11 +1369,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const hours = t ? slots(t).map(f => { const [a, b] = f.split("-"); return `<i class="fr"><span>${a}</span><span class="d">–</span><span>${b}</span></i>`; }).join("") : "";
       // En las casillas de color solo va el horario, si lo tienen.
       const label = hours || (person && !away[d.key] ? "libre" : "");
-      html += `<button type="button" class="${cls}" data-day="${d.key}"${NAMES[kind] ? ` title="${NAMES[kind]}"` : ""}><b>${d.day}</b><span>${label}</span></button>`;
+      html += `<button type="button" class="${cls}" data-day="${d.key}"${NAMES[kind] ? ` title="${NAMES[kind]}"` : ""}>${strip ? `<small>${WEEKDAYS[(new Date(d.year, d.month - 1, d.day).getDay() + 6) % 7]}</small>` : ""}<b>${d.day}</b><span>${label}</span></button>`;
     }
     const legend = Object.keys(NAMES).filter(k => seen.has(k));
-    if (legend.length) html += `<p class="callegend">${legend.map(k => `<span><i class="${k}"></i>${NAMES[k]}</span>`).join("")}</p>`;
+    if (legend.length && !strip) html += `<p class="callegend">${legend.map(k => `<span><i class="${k}"></i>${NAMES[k]}</span>`).join("")}</p>`;
     cal.innerHTML = html;
+    // El día elegido queda centrado en la tira.
+    const sel = strip && cal.querySelector(".sel");
+    if (sel) cal.scrollLeft = sel.offsetLeft - (cal.clientWidth - sel.offsetWidth) / 2;
   }
   /* Cambia al mes anterior o siguiente (en «Varios meses»): se elige su primer día. */
   function stepMonth(dir) {
@@ -1776,7 +1788,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     sel.innerHTML = `<option value="">Elige tu nombre</option>` + Object.keys(data.people).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
     sel.value = person || "";
     for (const b of document.querySelectorAll("#swapNeed button")) b.classList.toggle("on", b.dataset.need === want.need);
-    $("swapHours").hidden = want.need === "off";
+    $("swapHours").hidden = want.need !== "custom";
     renderCalendar();
     renderSwapResult();
   }
@@ -1786,7 +1798,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const date = new Date(d.year, d.month - 1, d.day);
     $("swapDay").textContent = cap(date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }));
     if (!person) { box.innerHTML = `<p class="muted">Elige tu nombre para ver con quién puedes cambiar.</p>`; return; }
-    const r = swaps(data, person, dayKey, { need: want.need, from: want.from, to: want.to, today: todayKey() });
+    const custom = want.need === "custom";
+    const r = swaps(data, person, dayKey, { need: want.need, from: custom ? want.from : null, to: custom ? want.to : null, today: todayKey() });
     if (!r) { box.innerHTML = `<p class="big">Ese día no tienes turno. Elige en el calendario un día que trabajes.</p>`; return; }
     const warn = x => x.unchecked ? `<small class="swarn">descanso sin comprobar</small>` : "";
     const when = key => {
@@ -1909,6 +1922,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     choosePerson(n.dataset.name); goCalendar();
   });
   dragNames($("vacCards")); dragNames($("vacWrap"));
+  phone.addEventListener("change", () => { if (data && mode === "swap") renderCalendar(); });
   $("vacPrev").addEventListener("click", () => stepVac(-1));
   $("vacNext").addEventListener("click", () => stepVac(1));
   // Al girar el móvil o cambiar el ancho de la ventana se pasa de la tabla del móvil a la completa, o al revés.
@@ -1945,7 +1959,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261223-180406" && !used) location.reload();
+      if (m && m[1] !== "20261223-181423" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
