@@ -445,7 +445,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
       <label class="swlabel" for="swapPerson">Quién eres</label>
       <select id="swapPerson"></select>
       <span class="swlabel">Qué necesitas</span>
-      <div class="swneed" id="swapNeed"><button type="button" data-need="any">Me da igual</button><button type="button" data-need="off">Día libre</button><button type="button" data-need="custom">Personalizado</button></div>
+      <div class="swneed" id="swapNeed"><button type="button" data-need="off">Día libre</button><button type="button" data-need="custom">Personalizado</button></div>
       <div id="swapHours" hidden>
         <div class="swhour"><label for="fromMode">Entrar</label><select id="fromMode"><option value="after">a partir de</option><option value="before">antes de</option></select><input type="time" id="fromTime" aria-label="Hora de entrada"></div>
         <div class="swhour"><label for="toMode">Salir</label><select id="toMode"><option value="after">a partir de</option><option value="before" selected>antes de</option></select><input type="time" id="toTime" aria-label="Hora de salida"></div>
@@ -482,7 +482,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.1 &middot; 23/12/2026 18:14</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.2 &middot; 23/12/2026 18:51</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1782,7 +1782,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const dayRow = (name, key) => statsOf(name).list.find(r => r.key === key);
 
   /* ---------- Cambios (pestaña) ---------- */
-  const want = { need: "any", from: { mode: "after", time: "" }, to: { mode: "before", time: "" } };
+  const want = { need: "off", from: { mode: "after", time: "" }, to: { mode: "before", time: "" } };
   function renderSwap() {
     const sel = $("swapPerson");
     sel.innerHTML = `<option value="">Elige tu nombre</option>` + Object.keys(data.people).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
@@ -1813,7 +1813,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (want.need !== "off") html += block("Mismo día", r.same,
       x => `<li class="swrow"><span>${esc(x.name)}${warn(x)}</span><b>${esc(shiftLabel(x.times)).replace(/  ·  /g, "<br>")}</b></li>`,
       "Nadie puede cambiarte el turno este día con lo que pides.");
-    if (want.need === "any" || want.need === "off") html += block("Por día libre", r.off,
+    if (want.need === "off") html += block("Por día libre", r.off,
       x => `<li><span>${esc(x.name)}</span><small class="muted">Libra este día. Se lo devuelves:</small><span class="chips">` +
         x.returns.map(v => `<span${v.unchecked ? ` class="un"` : ""}>${when(v.key)} · ${esc(shiftLabel(v.times))}${v.unchecked ? " ⚠" : ""}</span>`).join("") + `</span></li>`,
       "Nadie libra este día y puede recibirlo de vuelta cumpliendo las reglas.");
@@ -1959,7 +1959,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261223-181423" && !used) location.reload();
+      if (m && m[1] !== "20261223-185142" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
