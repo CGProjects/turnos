@@ -41,7 +41,7 @@ header{background:var(--sign);color:var(--sign-ink);padding:18px clamp(14px,2vw,
 header h1{font:700 clamp(32px,4.2vw,46px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:14px}
 header h1 .arrow{display:inline-grid;place-items:center;width:1.1em;height:1.1em;background:var(--sign-ink);color:var(--sign);border-radius:6px;font-size:.8em}
 .filebox{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.filebox .text{text-align:right}
+.filebox .text{text-align:right;white-space:nowrap;flex:none}
 .filebox strong{display:block;font:600 20px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
 .filebox small{font-size:14px}
 .btn{border:2px solid var(--sign-ink);background:var(--sign-ink);color:var(--sign);padding:9px 18px;border-radius:8px;font-weight:600;min-height:44px}
@@ -85,7 +85,7 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 
 .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .phead h2{margin:0;font-size:clamp(22px,2.4vw,28px)}
-#calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+:is(#calendar,.cal){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .wd{text-align:center;font-size:14px;font-weight:500;color:var(--muted);padding-bottom:2px}
 .day{border:1px dashed var(--line);background:transparent;border-radius:8px;min-height:clamp(64px,8vw,96px);padding:8px 3px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .day b{font:700 clamp(19px,2vw,26px)/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted)}
@@ -120,7 +120,7 @@ section h2{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin
 .day:is(.mark,.away).sel b,.day:is(.mark,.away).sel>span{color:var(--ink)}
 .day.negro.negro b,.day.negro.negro>span{color:#fff}
 
-#dayTitle{font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px}
+:is(#dayTitle,#swapDay){font:600 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 10px}
 .shift{background:var(--soft);color:var(--soft-ink);border:1px solid var(--soft-line);border-radius:8px;padding:10px 16px;font:700 clamp(34px,4vw,48px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .big{font-size:17px}
 .pgroup{margin-top:18px}
@@ -158,7 +158,7 @@ summary{cursor:pointer;font-weight:600}
 .modes button{flex:none;border:0;background:none;padding:10px 14px;font:600 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
 .modes button.on{color:var(--ink);border-bottom-color:var(--board)}
 .modes button:hover{color:var(--ink)}
-@media(max-width:350px){.modes:not(.sub) button{padding:10px 8px}}
+@media(max-width:370px){.modes:not(.sub) button{padding:10px 4px;font-size:17px}}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rhead h2{margin:0}
 #rankSearch,#vacSearch,#vacSort{padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink);min-width:220px}
@@ -167,7 +167,7 @@ summary{cursor:pointer;font-weight:600}
 .tablewrap{overflow-x:auto}
 .rank,.days{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .rank th,.rank td,.days th,.days td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-.rank .num,.days .num{text-align:right;white-space:nowrap}
+.rank .num,.days .num{text-align:right;white-space:nowrap;flex:none}
 .rank th button{border:0;background:none;font:600 13px/1.2 Barlow,"Segoe UI",sans-serif;color:var(--muted);padding:2px 0;white-space:nowrap}
 .rank th button.on{color:var(--ink)}
 .rtools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -315,6 +315,25 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 .vlegend i.vc{display:inline-block;width:14px;height:14px;border-radius:3px;margin-left:6px}
 .vlegend i.vc:first-child{margin-left:0}
 
+/* Cambios: lo que se pide a la izquierda y los candidatos a la derecha (en el móvil, uno debajo de otro). */
+#swapView{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){#swapView{grid-template-columns:minmax(0,1fr)}}
+.swlabel{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
+#swapView select,#swapView input[type=time]{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
+#swapPerson{margin-bottom:12px}
+.swneed{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.swneed button{flex:1 0 auto;min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:none;font:600 17px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.swneed button.on{background:var(--board);border-color:var(--board);color:var(--board-ink)}
+.swhour{display:grid;grid-template-columns:52px minmax(0,1fr) 112px;gap:8px;align-items:center;margin-bottom:8px;font-weight:600}
+.swhead{margin:6px 0}.swhead .swlabel{margin:0}
+.mates li.swrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.swrow b{font:600 18px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;text-align:right;white-space:nowrap;flex:none}
+.mates li small.swarn{color:var(--hivis);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips>span{background:var(--soft);color:var(--soft-ink);border-radius:6px;padding:3px 8px;font:600 16px/1.3 "Barlow Condensed","Arial Narrow",sans-serif}
+.swnote{margin:14px 0 0}
+@media(min-width:371px) and (max-width:430px){.modes:not(.sub) button{padding:10px 7px;font-size:18px}}
+
 footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
 .privacy strong{color:var(--ink)}
 footer .nodata{display:block;margin-bottom:4px}
@@ -362,6 +381,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
   <nav class="modes" id="modes">
     <button type="button" data-mode="crew" class="on">Calendario</button>
     <button type="button" data-mode="rank">Personas</button>
+    <button type="button" data-mode="swap">Cambios</button>
     <button type="button" data-mode="multi">Varios meses</button>
   </nav>
   <div class="drop" id="drop">
@@ -386,6 +406,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     <nav class="modes sub" id="subModes">
       <button type="button" data-sub="crew" class="on">Calendario</button>
       <button type="button" data-sub="rank">Personas</button>
+      <button type="button" data-sub="swap">Cambios</button>
       <button type="button" data-sub="vac">Vacaciones</button>
       <button type="button" id="pdfsBtn" aria-expanded="false" aria-controls="monthList">PDFs</button>
     </nav>
@@ -414,6 +435,25 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     <div class="tablewrap"><table class="rank" id="rankTable"></table></div>
   </section>
 
+  <div id="swapView" hidden>
+    <section>
+      <label class="swlabel" for="swapPerson">Quién eres</label>
+      <select id="swapPerson"></select>
+      <span class="swlabel">Qué necesitas</span>
+      <div class="swneed" id="swapNeed"><button type="button" data-need="any">Me da igual</button><button type="button" data-need="off">Día libre</button><button type="button" data-need="am">Mañana</button><button type="button" data-need="pm">Tarde</button></div>
+      <div id="swapHours">
+        <div class="swhour"><label for="fromMode">Entrar</label><select id="fromMode"><option value="after">a partir de</option><option value="before">antes de</option></select><input type="time" id="fromTime" aria-label="Hora de entrada"></div>
+        <div class="swhour"><label for="toMode">Salir</label><select id="toMode"><option value="after">a partir de</option><option value="before" selected>antes de</option></select><input type="time" id="toTime" aria-label="Hora de salida"></div>
+      </div>
+      <div class="phead swhead"><span class="swlabel">Día que quieres cambiar</span><div class="mnav" id="swapMonthNav" hidden><button type="button" id="swapPrev" aria-label="Mes anterior">‹</button><span id="swapMonth"></span><button type="button" id="swapNext" aria-label="Mes siguiente">›</button></div></div>
+      <div id="swapCal" class="cal"></div>
+    </section>
+    <section>
+      <h3 id="swapDay"></h3>
+      <div id="swapResult"></div>
+    </section>
+  </div>
+
   <div id="workspace" hidden>
     <div id="side">
     <section id="pickPanel">
@@ -437,7 +477,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.14.2 &middot; 19/12/2026 23:33</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.0 &middot; 23/12/2026 18:04</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1042,7 +1082,82 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return m;
   }
 
-  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked, personStats, plusMoney, rotationOf, mergeMonths, monthId };
+  /* ---------- Cambios de turno ----------
+     Reglas: 12 h de descanso antes y después para las dos personas y, como máximo, 2 h de diferencia de
+     duración (horas trabajadas) entre los turnos que se cambian. */
+  const MIN_REST = 720, MAX_DIFF = 120;
+  const shiftDay = (key, n) => new Date(Date.parse(key + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+  /* Lo que se sabe de cada persona y día. En «Varios meses», cada día sale del PDF más reciente que lo trae:
+     quien no está en ese PDF es «desconocido», no «libre». */
+  function swapInfo(data) {
+    const days = new Set(data.days.map(d => d.key));
+    const owner = new Map();
+    for (const m of data.months || []) {
+      const names = new Set(Object.keys(m.data.people).map(n => normName(n)));
+      for (const d of m.data.days) owner.set(d.key, names);
+    }
+    const present = (name, key) => days.has(key) && !!data.people[name] && (!data.months || owner.get(key)?.has(name));
+    /* Turno (horas), null si ese día no trabaja o undefined si no se sabe. */
+    const state = (name, key) => {
+      if (!present(name, key)) return undefined;
+      if (data.absent?.[name]?.[key]) return null;
+      const t = data.people[name][key];
+      return !t || !t.length ? null : t.length % 2 ? undefined : t;
+    };
+    const free = (name, key) => present(name, key) && !data.absent?.[name]?.[key] && !data.people[name][key]?.length &&
+      Object.entries(data.people[name]).some(([k, t]) => t.length && k.startsWith(key.slice(0, 7)));
+    /* ¿Puede «name» hacer «times» el día «key»? null si no descansa 12 h; «changed» son sus otros días ya cambiados. */
+    const rest = (name, key, times, changed = {}) => {
+      const get = k => k in changed ? changed[k] : state(name, k);
+      const sl = absSlots(times), start = sl[0][0], end = sl[sl.length - 1][1];
+      const prev = get(shiftDay(key, -1)), next = get(shiftDay(key, 1));
+      if (prev && start + 1440 - absSlots(prev).pop()[1] < MIN_REST) return null;
+      if (next && absSlots(next)[0][0] + 1440 - end < MIN_REST) return null;
+      return { unchecked: prev === undefined || next === undefined };
+    };
+    return { state, free, rest };
+  }
+  /* «from» y «to»: { mode: "after" | "before", time: "HH:MM" } sobre la entrada y la salida del turno que se recibe.
+     Una salida límite antes de las 06:00 es del día siguiente. */
+  function fitsHours(times, from, to) {
+    const ok = (value, limit, mode) => mode === "after" ? value >= limit : value <= limit;
+    const sl = absSlots(times);
+    if (from && from.time && !ok(sl[0][0], mins(from.time), from.mode)) return false;
+    if (to && to.time && !ok(sl[sl.length - 1][1], mins(to.time) + (mins(to.time) < 360 ? 1440 : 0), to.mode)) return false;
+    return true;
+  }
+  /* Posibles cambios del día «dayKey». need: "any", "off" (quiero librar), "am" o "pm". */
+  function swaps(data, person, dayKey, { need = "any", from = null, to = null, today = "" } = {}) {
+    const { state, free, rest } = swapInfo(data);
+    const mine = state(person, dayKey);
+    if (!mine) return null;
+    const dur = minutesOf(mine), names = Object.keys(data.people).filter(n => n !== person);
+    const order = (a, b) => a.unchecked - b.unchecked || a.name.localeCompare(b.name, "es");
+    const same = [], off = [];
+    if (need !== "off") for (const name of names) {
+      const t = state(name, dayKey);
+      if (!t || shiftKey(t) === shiftKey(mine) || Math.abs(minutesOf(t) - dur) > MAX_DIFF) continue;
+      if ((need === "am" && mins(t[0]) >= 720) || (need === "pm" && mins(t[0]) < 720) || !fitsHours(t, from, to)) continue;
+      const a = rest(person, dayKey, t), b = a && rest(name, dayKey, mine);
+      if (b) same.push({ name, times: t, unchecked: a.unchecked || b.unchecked });
+    }
+    if (need === "any" || need === "off") for (const name of names) {
+      if (!free(name, dayKey)) continue;
+      const returns = [];
+      for (const { key } of data.days) {
+        if (key === dayKey || (dayKey >= today && key < today) || !free(person, key)) continue;
+        const t = state(name, key);
+        if (!t || Math.abs(minutesOf(t) - dur) > MAX_DIFF) continue;
+        // Con los dos cambios hechos: ella hace mi turno (y libra el otro día) y yo el suyo (y libro «dayKey»).
+        const a = rest(name, dayKey, mine, { [key]: null }), b = a && rest(person, key, t, { [dayKey]: null });
+        if (b) returns.push({ key, times: t, unchecked: a.unchecked || b.unchecked });
+      }
+      if (returns.length) off.push({ name, returns, unchecked: returns.every(r => r.unchecked) });
+    }
+    return { mine, same: same.sort(order), off: off.sort(order) };
+  }
+
+  window.Horarios = { readPages, parseSchedule, slotGroups, sameStart, shiftsOfDay, shiftLabel, worked, personStats, plusMoney, rotationOf, mergeMonths, monthId, swaps };
   const PART = ["1ª", "2ª", "3ª", "4ª"];
 
   /* ---------- Interfaz ---------- */
@@ -1153,7 +1268,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     mode = isMulti ? sub : top;
     for (const b of document.querySelectorAll("#modes button")) b.classList.toggle("on", b.dataset.mode === top);
     for (const b of document.querySelectorAll("#subModes button")) b.classList.toggle("on", b.dataset.sub === sub);
-    document.body.classList.remove("mode-crew", "mode-rank", "mode-vac");
+    document.body.classList.remove("mode-crew", "mode-rank", "mode-vac", "mode-swap");
     document.body.classList.add("mode-" + mode);
     document.body.classList.toggle("is-multi", isMulti);
     document.body.classList.toggle("loaded", has);
@@ -1163,6 +1278,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     $("workspace").hidden = !has || mode !== "crew";
     $("rankView").hidden = !has || mode !== "rank";
     $("vacView").hidden = !has || mode !== "vac";
+    $("swapView").hidden = !has || mode !== "swap";
     renderHeader();
     const probs = has ? data.problems : [];
     $("problems").hidden = !probs.length;
@@ -1171,6 +1287,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (isMulti) renderMonths();
     if (mode === "crew") { renderPeople(); renderCalendar(); renderResult(); }
     else if (mode === "rank") renderRank();
+    else if (mode === "swap") renderSwap();
     else renderVac();
   }
 
@@ -1213,18 +1330,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     renderSummary();
   }
 
+  /* El mismo calendario sirve en «Calendario» y en «Cambios» (cada uno con sus flechas de mes). */
   function renderCalendar() {
-    const cal = $("calendar");
+    const swap = mode === "swap", cal = $(swap ? "swapCal" : "calendar");
     const sched = person ? data.people[person] : {};
     // En «Varios meses» se ve un mes cada vez: el del día elegido.
     const mk = dayKey.slice(0, 7);
     const days = data.multi ? data.days.filter(d => d.key.startsWith(mk)) : data.days;
-    $("monthNav").hidden = !data.multi;
+    const nav = swap ? ["swapMonthNav", "swapMonth", "swapPrev", "swapNext"] : ["monthNav", "monthLabel", "prevMonth", "nextMonth"];
+    $(nav[0]).hidden = !data.multi;
     if (data.multi) {
       const i = data.monthKeys.indexOf(mk);
-      $("monthLabel").textContent = cap(monthLabel(mk));
-      $("prevMonth").disabled = i <= 0;
-      $("nextMonth").disabled = i >= data.monthKeys.length - 1;
+      $(nav[1]).textContent = cap(monthLabel(mk));
+      $(nav[2]).disabled = i <= 0;
+      $(nav[3]).disabled = i >= data.monthKeys.length - 1;
     }
     let html = WEEKDAYS.map(w => `<div class="wd">${w}</div>`).join("");
     const first = days[0];
@@ -1253,6 +1372,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (i < 0 || i >= data.monthKeys.length) return;
     dayKey = data.days.find(d => d.key.startsWith(data.monthKeys[i])).key;
     shiftSel = null;
+    if (mode === "swap") return renderSwap();
     renderSummary(); renderCalendar(); renderResult();
   }
 
@@ -1649,6 +1769,47 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     row.meal ? "Manutención" : ""].filter(Boolean);
   const dayRow = (name, key) => statsOf(name).list.find(r => r.key === key);
 
+  /* ---------- Cambios (pestaña) ---------- */
+  const want = { need: "any", from: { mode: "after", time: "" }, to: { mode: "before", time: "" } };
+  function renderSwap() {
+    const sel = $("swapPerson");
+    sel.innerHTML = `<option value="">Elige tu nombre</option>` + Object.keys(data.people).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    sel.value = person || "";
+    for (const b of document.querySelectorAll("#swapNeed button")) b.classList.toggle("on", b.dataset.need === want.need);
+    $("swapHours").hidden = want.need === "off";
+    renderCalendar();
+    renderSwapResult();
+  }
+  function renderSwapResult() {
+    const box = $("swapResult");
+    const d = data.days.find(x => x.key === dayKey);
+    const date = new Date(d.year, d.month - 1, d.day);
+    $("swapDay").textContent = cap(date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }));
+    if (!person) { box.innerHTML = `<p class="muted">Elige tu nombre para ver con quién puedes cambiar.</p>`; return; }
+    const r = swaps(data, person, dayKey, { need: want.need, from: want.from, to: want.to, today: todayKey() });
+    if (!r) { box.innerHTML = `<p class="big">Ese día no tienes turno. Elige en el calendario un día que trabajes.</p>`; return; }
+    const warn = x => x.unchecked ? `<small class="swarn">descanso sin comprobar</small>` : "";
+    const when = key => {
+      const x = data.days.find(y => y.key === key);
+      return `${WEEKDAYS[(new Date(x.year, x.month - 1, x.day).getDay() + 6) % 7]} ${x.day}${data.multi ? " " + MONTH_ABBR[x.month - 1] : ""}`;
+    };
+    const count = n => n === 1 ? "1 persona" : n + " personas";
+    const block = (title, list, html, empty) => `<div class="pgroup"><div class="phead2"><span class="tag">${title}</span> <small class="muted">${count(list.length)}</small></div>` +
+      (list.length ? `<ul class="mates">${list.map(html).join("")}</ul>` : `<p class="muted">${empty}</p>`) + `</div>`;
+    let html = `<div class="shift">${esc(shiftLabel(r.mine))}<span class="dur">${hm(minutesOf(r.mine))}</span></div>`;
+    if (want.need !== "off") html += block("Mismo día", r.same,
+      x => `<li class="swrow"><span>${esc(x.name)}${warn(x)}</span><b>${esc(shiftLabel(x.times)).replace(/  ·  /g, "<br>")}</b></li>`,
+      "Nadie puede cambiarte el turno este día con lo que pides.");
+    if (want.need === "any" || want.need === "off") html += block("Por día libre", r.off,
+      x => `<li><span>${esc(x.name)}</span><small class="muted">Libra este día. Se lo devuelves:</small><span class="chips">` +
+        x.returns.map(v => `<span${v.unchecked ? ` class="un"` : ""}>${when(v.key)} · ${esc(shiftLabel(v.times))}${v.unchecked ? " ⚠" : ""}</span>`).join("") + `</span></li>`,
+      "Nadie libra este día y puede recibirlo de vuelta cumpliendo las reglas.");
+    const doubt = r.off.some(x => x.returns.some(v => v.unchecked));
+    html += `<p class="muted hint swnote">12 h de descanso y 2 h de diferencia como máximo. Otras normas no se comprueban.` +
+      (doubt ? " ⚠ = descanso sin comprobar (falta algún día en el PDF)." : "") + `</p>`;
+    box.innerHTML = html;
+  }
+
   /* ---------- Eventos ---------- */
   $("fileInput").addEventListener("change", e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ""; });
   $("multiInput").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; addFiles(f); });
@@ -1671,10 +1832,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const showResult = () => { const r = $("resultPanel").getBoundingClientRect(); if (r.top > innerHeight - 140 || r.top < 0) $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" }); };
   function choosePerson(name) {
     person = name; shiftSel = null;
+    if (mode === "swap") return renderSwap();
     renderPeople(); renderCalendar(); renderResult();
     if (mode === "rank") renderRank();
     if (mode === "vac") renderVac();
   }
+  $("swapPerson").addEventListener("change", e => choosePerson(e.target.value || null));
+  $("swapNeed").addEventListener("click", e => { const b = e.target.closest("button[data-need]"); if (b) { want.need = b.dataset.need; renderSwap(); } });
+  for (const k of ["from", "to"]) {
+    $(k + "Mode").addEventListener("change", e => { want[k].mode = e.target.value; renderSwapResult(); });
+    $(k + "Time").addEventListener("input", e => { want[k].time = e.target.value; renderSwapResult(); });
+  }
+  $("swapCal").addEventListener("click", e => {
+    const b = e.target.closest(".day"); if (!b) return;
+    dayKey = b.dataset.day; shiftSel = null;
+    renderCalendar(); renderSwapResult();
+  });
+  $("swapPrev").addEventListener("click", () => stepMonth(-1));
+  $("swapNext").addEventListener("click", () => stepMonth(1));
   $("search").addEventListener("input", renderPeople);
   $("people").addEventListener("click", e => {
     const b = e.target.closest(".person"); if (!b) return;
@@ -1770,7 +1945,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261219-233311" && !used) location.reload();
+      if (m && m[1] !== "20261223-180406" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
