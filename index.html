@@ -320,7 +320,11 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 @media(max-width:860px){#swapView{grid-template-columns:minmax(0,1fr)}}
 .swlabel{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
 #swapView select,#swapView input[type=time]{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
-#swapPerson{margin-bottom:12px}
+#swapPerson{width:100%;padding:10px 12px;margin-bottom:12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
+#swapPerson:focus{outline:none;border-color:var(--ink)}
+#swapPeople{margin:-4px 0 12px;max-height:220px;overflow:auto;display:flex;flex-direction:column}
+#swapPeople[hidden]{display:none}
+#swapPeople .person{flex:none;min-height:40px}
 .swneed{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .swneed button{flex:1 0 auto;min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:none;font:600 17px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
 .swneed button.on{background:var(--board);border-color:var(--board);color:var(--board-ink)}
@@ -443,7 +447,8 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
   <div id="swapView" hidden>
     <section>
       <label class="swlabel" for="swapPerson">Quién eres</label>
-      <select id="swapPerson"></select>
+      <input type="search" id="swapPerson" placeholder="Buscar nombre o apellido" autocomplete="off">
+      <div id="swapPeople" hidden></div>
       <span class="swlabel">Qué necesitas</span>
       <div class="swneed" id="swapNeed"><button type="button" data-need="off">Día libre</button><button type="button" data-need="custom">Personalizado</button></div>
       <div id="swapHours" hidden>
@@ -482,7 +487,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.2 &middot; 23/12/2026 18:51</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.3 &middot; 23/12/2026 19:03</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1783,10 +1788,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   /* ---------- Cambios (pestaña) ---------- */
   const want = { need: "off", from: { mode: "after", time: "" }, to: { mode: "before", time: "" } };
+  /* «Quién eres»: buscador. La lista solo sale mientras se busca; al cerrarla vuelve el nombre elegido. */
+  function closeSwapList() { $("swapPerson").value = person || ""; $("swapPeople").hidden = true; }
+  function renderSwapPeople(all) {
+    const text = $("swapPerson").value.trim(), q = all ? "" : fold(text);
+    const names = Object.keys(data.people).filter(n => fold(n).includes(q));
+    $("swapPeople").innerHTML = names.map(n =>
+      `<button type="button" class="person${n === person ? " on" : ""}" data-name="${esc(n)}">${esc(n)}</button>`).join("")
+      || `<p class="muted">Nadie coincide con «${esc(text)}».</p>`;
+    $("swapPeople").hidden = false;
+  }
   function renderSwap() {
-    const sel = $("swapPerson");
-    sel.innerHTML = `<option value="">Elige tu nombre</option>` + Object.keys(data.people).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
-    sel.value = person || "";
+    closeSwapList();
     for (const b of document.querySelectorAll("#swapNeed button")) b.classList.toggle("on", b.dataset.need === want.need);
     $("swapHours").hidden = want.need !== "custom";
     renderCalendar();
@@ -1850,7 +1863,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (mode === "rank") renderRank();
     if (mode === "vac") renderVac();
   }
-  $("swapPerson").addEventListener("change", e => choosePerson(e.target.value || null));
+  $("swapPerson").addEventListener("focus", () => { $("swapPerson").select(); renderSwapPeople(true); });
+  $("swapPerson").addEventListener("input", () => renderSwapPeople());
+  $("swapPerson").addEventListener("blur", closeSwapList);
+  $("swapPerson").addEventListener("keydown", e => {
+    if (e.key === "Escape") return $("swapPerson").blur();
+    const first = e.key === "Enter" && !$("swapPeople").hidden && $("swapPeople").querySelector(".person");
+    if (first) { e.preventDefault(); first.click(); }
+  });
+  // Sin esto, el buscador perdería el foco y la lista se cerraría antes de recibir el toque.
+  $("swapPeople").addEventListener("mousedown", e => e.preventDefault());
+  $("swapPeople").addEventListener("click", e => { const b = e.target.closest(".person"); if (b) { choosePerson(b.dataset.name); $("swapPerson").blur(); } });
   $("swapNeed").addEventListener("click", e => { const b = e.target.closest("button[data-need]"); if (b) { want.need = b.dataset.need; renderSwap(); } });
   for (const k of ["from", "to"]) {
     $(k + "Mode").addEventListener("change", e => { want[k].mode = e.target.value; renderSwapResult(); });
@@ -1959,7 +1982,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261223-185142" && !used) location.reload();
+      if (m && m[1] !== "20261223-190300" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
