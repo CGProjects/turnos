@@ -54,6 +54,16 @@ header h1 .arrow{display:inline-grid;place-items:center;width:1.1em;height:1.1em
 .newapp small{display:block;font-size:14px;line-height:1.35}
 .newapp b{flex:none;padding:8px 16px;border-radius:8px;background:var(--board);color:var(--board-ink)}
 .newapp:focus-visible{outline:3px solid var(--hivis);outline-offset:2px}
+button.newapp{width:100%;font:inherit;text-align:left;cursor:pointer}
+.newapp[hidden]{display:none}
+/* Puntito de función nueva: no ocupa sitio, para que las pestañas sigan cabiendo. */
+[data-mode=swap]{position:relative}
+.newdot{display:none;position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--hivis)}
+.swap-new .newdot{display:block}
+/* Pestañas de arriba: cada una con su recuadro suave. */
+.modes:not(.sub){box-shadow:none}
+.modes:not(.sub) button{flex:1 0 auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.modes:not(.sub) button.on{border-color:var(--board);background:var(--soft);color:var(--soft-ink)}
 main{max-width:2000px;margin:0 auto;padding:20px clamp(14px,2vw,28px) 32px}
 .drop{cursor:pointer;display:grid;place-items:center;text-align:center;gap:10px;min-height:46vh;border:3px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:16px;padding:32px 16px;background:repeating-linear-gradient(-45deg,transparent 0 22px,var(--tint) 22px 30px)}
 .drop.over{border-color:var(--ink);background-color:var(--tint)}
@@ -341,7 +351,7 @@ button.stile{cursor:pointer}button.stile:hover{border-color:var(--ink)}
 #swapCal.strip .day small{font-size:12px;line-height:1;color:var(--muted)}
 #swapCal.strip .day.sel small{color:var(--board-ink)}
 #swapCal.strip .day:is(.mark,.away) small,#swapCal.strip .day.work small{color:inherit}#swapCal.strip .day.work.sel small{color:var(--board-ink)}
-@media(min-width:371px) and (max-width:430px){.modes:not(.sub) button{padding:10px 7px;font-size:18px}}
+@media(min-width:371px) and (max-width:430px){.modes:not(.sub) button{padding:10px 5px;font-size:18px}}
 
 footer{text-align:center;font-size:13px;color:var(--muted);padding:12px}
 .privacy strong{color:var(--ink)}
@@ -387,10 +397,14 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     <span><strong>Nueva app: Aeropuerto</strong><small>Lo incluye todo: turnos y escalas en el mismo sitio.</small></span>
     <b>Abrir</b>
   </a>
+  <button type="button" class="newapp" id="newSwap" hidden>
+    <span><strong>Nuevo: Cambios de turno</strong><small>Elige un día y mira con quién puedes cambiar.</small></span>
+    <b>Ver</b>
+  </button>
   <nav class="modes" id="modes">
     <button type="button" data-mode="crew" class="on">Calendario</button>
     <button type="button" data-mode="rank">Personas</button>
-    <button type="button" data-mode="swap">Cambios</button>
+    <button type="button" data-mode="swap">Cambios<i class="newdot" role="img" aria-label="nuevo"></i></button>
     <button type="button" data-mode="multi">Varios meses</button>
   </nav>
   <div class="drop" id="drop">
@@ -487,7 +501,7 @@ footer button{border:0;background:none;padding:6px 4px;color:var(--ink);text-dec
     </section>
   </div>
 </main>
-<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.3 &middot; 23/12/2026 19:03</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
+<footer><span class="nodata">Esta app no almacena datos: solo los analiza.</span><span id="appVersion">v2.15.4 &middot; 23/12/2026 19:56</span> · <button type="button" id="legalBtn" aria-haspopup="dialog">Privacidad y aviso</button></footer>
 <dialog id="legal" aria-labelledby="legalTitle">
   <div class="lhead"><h2 id="legalTitle">Privacidad y aviso</h2><form method="dialog"><button class="btn ghost">Cerrar</button></form></div>
   <p class="key"><strong>Esta app no almacena datos: solo los analiza.</strong> El PDF se lee en tu dispositivo, no se envía a ningún sitio y la app lo olvida al cerrar la página.</p>
@@ -1273,9 +1287,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   /* Ir al calendario (de un mes o de varios meses, según dónde se esté). */
   const goCalendar = () => { if (top === "multi") setSub("crew"); else setTop("crew"); scrollTo({ top: 0, behavior: "smooth" }); };
 
+  /* Aviso de «Cambios», hasta el 31/01/2027: puntito fijo y, solo en Turnos, un cartel que se va al abrir la
+     pestaña (como la app no guarda nada, vuelve al abrirla otra vez). */
+  const swapNew = new Date() < new Date(2027, 1, 1);
+  let swapSeen = false;
+
   function render() {
     const isMulti = top === "multi", has = !!data;
     mode = isMulti ? sub : top;
+    if (mode === "swap") swapSeen = true;
+    document.body.classList.toggle("swap-new", swapNew);
+    $("newSwap").hidden = !swapNew || swapSeen || window.self !== window.top;
     for (const b of document.querySelectorAll("#modes button")) b.classList.toggle("on", b.dataset.mode === top);
     for (const b of document.querySelectorAll("#subModes button")) b.classList.toggle("on", b.dataset.sub === sub);
     document.body.classList.remove("mode-crew", "mode-rank", "mode-vac", "mode-swap");
@@ -1967,6 +1989,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   });
   // Aviso de la app Aeropuerto: no sale en la copia que va dentro de ella.
   $("newApp").hidden = window.self !== window.top;
+  $("newSwap").addEventListener("click", () => setTop("swap"));
   render();
 })();
 
@@ -1982,7 +2005,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (document.visibilityState !== "visible" || used) return;
     try {
       const m = /turnos-([0-9]+-[0-9]+)/.exec(await (await fetch("sw.js", { cache: "no-store" })).text());
-      if (m && m[1] !== "20261223-190300" && !used) location.reload();
+      if (m && m[1] !== "20261223-195635" && !used) location.reload();
     } catch { /* sin conexión */ }
   });
 }
